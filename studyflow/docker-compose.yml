@@ -1,0 +1,9 @@
+services:
+  studyflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: studyflow-app
+    ports:
+      - "8080:80"
+    restart: unless-stopped
