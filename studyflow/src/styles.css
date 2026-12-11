@@ -348,3 +348,119 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .form-actions { flex-direction: column-reverse; }
   .form-actions .button { width: 100%; }
 }
+
+
+/* Навчальний розклад */
+.week-summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 20px; margin-bottom: 14px; border: 1px solid #eff0f6; border-radius: 13px; background: #fff; }
+.week-summary-copy { display: grid; gap: 5px; min-width: 150px; }
+.week-summary-copy strong { font: 800 20px Manrope; }
+.week-summary-copy strong small { color: #999bad; font: 600 9px 'DM Sans'; }
+.week-day-counts { display: flex; gap: 7px; }
+.week-day-count { width: 43px; height: 49px; display: grid; align-content: center; justify-items: center; gap: 3px; border: 1px solid #eff0f6; border-radius: 9px; background: #fff; color: #8d91a4; }
+.week-day-count span { font-size: 8px; font-weight: 700; }
+.week-day-count strong { font: 700 11px Manrope; }
+.week-day-count.active { color: #6c60d7; border-color: #dcd8ff; background: #f3f1ff; }
+.weekday-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 14px; }
+.weekday-tab { display: grid; gap: 5px; justify-items: center; padding: 12px 7px; border: 1px solid #eff0f6; border-radius: 9px; color: #777c91; background: #fff; }
+.weekday-tab > span { font-size: 9px; font-weight: 700; }
+.weekday-tab small { color: #a2a5b3; font-size: 7px; }
+.weekday-tab.active { color: #675bd0; background: #f2f0ff; border-color: #dedaff; }
+.weekday-tab.active small { color: #8278d9; }
+.day-schedule-panel { padding: 21px; }
+.day-schedule-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid #eff0f6; }
+.day-schedule-heading .eyebrow { display: flex; align-items: center; gap: 5px; }
+.day-schedule-heading h2 { margin: 6px 0 0; font: 700 17px Manrope; }
+.day-workload { padding: 7px 10px; border-radius: 7px; background: #f3f1ff; color: #7368d7; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.lesson-timeline { display: grid; }
+.lesson-card { display: grid; grid-template-columns: 80px 1fr; gap: 15px; padding: 17px 0; border-bottom: 1px solid #f0f1f5; }
+.lesson-card:last-child { border-bottom: 0; }
+.lesson-time-column { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #7569dc; }
+.lesson-time-column strong { font: 800 12px Manrope; }
+.lesson-time-column > span { width: 1px; height: 16px; background: #d9d5ff; }
+.lesson-time-column small { color: #9c9fb0; font-size: 9px; }
+.lesson-card-main { min-width: 0; padding: 13px 15px; border: 1px solid #eff0f6; border-left: 3px solid #8276e7; border-radius: 10px; background: #fcfcff; }
+.lesson-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lesson-duration { display: inline-flex; align-items: center; gap: 4px; color: #9b9eae; font-size: 8px; }
+.lesson-card h3 { margin: 5px 0 0; font: 700 12px Manrope; }
+.lesson-card-actions { display: flex; gap: 3px; }
+.lesson-details { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 10px; }
+.lesson-details span { display: inline-flex; align-items: center; gap: 5px; color: #9296a8; font-size: 8px; }
+.lesson-note { margin: 10px 0 0; padding: 7px 9px; border-radius: 6px; color: #8d84c9; background: #f3f1ff; font-size: 8px; }
+.schedule-empty { padding: 37px 15px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.schedule-empty strong { font: 700 12px Manrope; }
+.schedule-empty p { margin: 6px 0 13px; color: #9699aa; font-size: 9px; }
+
+/* Дошка навчальних оголошень */
+.board-overview { display: flex; align-items: center; gap: 28px; padding: 16px 19px; border: 1px solid #eff0f6; border-radius: 12px; background: #fff; margin-bottom: 15px; }
+.board-overview > div:not(.board-overview-note) { display: flex; align-items: center; gap: 10px; }
+.board-overview-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #f0eeff; color: #7468db; }
+.board-overview-mint { color: #45a982; background: #eaf8f2; }
+.board-overview > div > div { display: grid; gap: 3px; }
+.board-overview > div > div strong { font: 800 17px Manrope; }
+.board-overview > div > div small { color: #989bad; font-size: 8px; }
+.board-overview-note { margin-left: auto; color: #9a9dad; font-size: 9px; }
+.board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 11px; }
+.board-search { flex: 1; max-width: 530px; width: auto; min-height: 40px; }
+.board-results { color: #989bad; font-size: 9px; white-space: nowrap; }
+.board-results strong { color: #676b80; }
+.board-categories { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 13px; scrollbar-width: thin; }
+.board-category { flex: 0 0 auto; border: 1px solid #eceef4; border-radius: 20px; padding: 8px 12px; color: #888c9e; background: #fff; font-size: 8px; font-weight: 600; }
+.board-category:hover { border-color: #dcd8ff; color: #7064d6; }
+.board-category.active { border-color: #7164df; color: #fff; background: #7164df; }
+.announcement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.announcement-card { display: flex; flex-direction: column; min-height: 235px; padding: 17px; border: 1px solid #eff0f6; border-radius: 12px; background: #fff; box-shadow: 0 4px 18px #32365a05; transition: transform .18s, box-shadow .18s; }
+.announcement-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px #32365a0a; }
+.announcement-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.announcement-category, .announcement-date { display: inline-flex; align-items: center; gap: 5px; font-size: 7px; white-space: nowrap; }
+.announcement-category { padding: 6px 8px; border-radius: 6px; color: #7064d6; background: #f1efff; font-weight: 700; }
+.announcement-date { color: #a2a5b4; }
+.announcement-card h3 { margin: 13px 0 6px; font: 700 13px/1.45 Manrope; }
+.announcement-subject { width: fit-content; color: #4ea486; background: #eaf8f2; padding: 4px 7px; border-radius: 5px; font-size: 7px; font-weight: 700; }
+.announcement-description { color: #898da0; font-size: 9px; line-height: 1.7; margin: 10px 0 17px; }
+.announcement-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 11px; border-top: 1px solid #f0f1f5; }
+.announcement-author { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.announcement-avatar { width: 29px; height: 29px; flex: 0 0 29px; display: grid; place-items: center; border-radius: 50%; color: #7064d6; background: #f0eeff; font-size: 10px; font-weight: 800; }
+.announcement-author > div { display: grid; gap: 3px; min-width: 0; }
+.announcement-author strong { font-size: 8px; }
+.announcement-author small { max-width: 230px; color: #a0a3b1; font-size: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.announcement-actions { display: flex; gap: 2px; }
+.board-empty { padding: 38px 15px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.board-empty strong { font: 700 12px Manrope; }
+.board-empty p { margin: 6px 0 13px; color: #9699aa; font-size: 9px; }
+
+/* Головна: розклад і спільнота */
+.overview-extra-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 13px; margin-top: 14px; }
+.overview-extra-grid .panel-heading { margin: 0 0 9px; }
+.overview-extra-grid .panel-heading h2 { font-size: 13px; }
+.overview-lesson-row, .overview-post-row { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid #f0f1f5; }
+.overview-lesson-row > span { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 7px; color: #7165d8; background: #f1efff; font-size: 8px; font-weight: 800; }
+.overview-lesson-row > div, .overview-post-row > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.overview-lesson-row strong, .overview-post-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+.overview-lesson-row small, .overview-post-row small { color: #a0a3b2; font-size: 7px; }
+.overview-lesson-row > b { color: #7064d6; font-size: 8px; }
+.post-category-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #6fc49d; }
+
+/* Адаптивність нових модулів */
+@media (max-width: 800px) {
+  .week-summary { align-items: flex-start; flex-direction: column; }
+  .week-day-counts { width: 100%; justify-content: space-between; }
+  .week-day-count { flex: 1; max-width: 50px; }
+  .weekday-tabs { grid-template-columns: repeat(4, 1fr); }
+  .overview-extra-grid { grid-template-columns: 1fr; }
+  .board-overview { flex-wrap: wrap; gap: 14px; }
+  .board-overview-note { flex-basis: 100%; margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .announcement-grid { grid-template-columns: 1fr; }
+  .announcement-card { min-height: 0; }
+  .weekday-tabs { grid-template-columns: repeat(3, 1fr); }
+  .lesson-card { grid-template-columns: 55px 1fr; gap: 8px; }
+  .lesson-card-main { padding: 11px; }
+  .lesson-details { gap: 7px; }
+  .day-schedule-heading { align-items: flex-start; flex-direction: column; }
+  .board-toolbar { align-items: stretch; flex-direction: column; }
+  .board-search { max-width: none; }
+  .board-results { align-self: flex-end; }
+  .announcement-card-top { align-items: flex-start; }
+  .announcement-date { white-space: normal; }
+}
