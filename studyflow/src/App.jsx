@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays, Check,
   CheckCircle2, Clock3, Download, FileUp, Flame, LayoutDashboard,
@@ -37,7 +37,7 @@ function getWeekDays() {
 }
 
 function App() {
-  const [tasks, setTasks] = useLocalStorage("studyflow-tasks-v2", initialTasks);
+  const [tasks, setTasks] = useLocalStorage("studyflow-tasks", initialTasks);
   const [sessions, setSessions] = useLocalStorage("studyflow-sessions-v1", []);
   const [dailyGoal, setDailyGoal] = useLocalStorage("studyflow-daily-goal", 120);
   const [activePage, setActivePage] = useState("overview");
@@ -125,9 +125,9 @@ function App() {
     setEditorOpen(true);
   }
 
-  function completeFocusSession(session) {
+  const completeFocusSession = useCallback((session) => {
     setSessions((current) => [session, ...current].slice(0, 500));
-  }
+  }, [setSessions]);
 
   function exportBackup() {
     const backup = {
@@ -228,7 +228,7 @@ function App() {
 
         {activePage === "overview" && <OverviewPage tasks={tasks} stats={stats} sessions={sessions} todayFocusMinutes={todayFocusMinutes} dailyGoal={dailyGoal} onNavigate={setActivePage} onAdd={() => openEditor()} onToggle={toggleTask} />}
         {activePage === "tasks" && <TasksPage tasks={visibleTasks} filter={filter} query={query} sortBy={sortBy} onFilter={setFilter} onQuery={setQuery} onSort={setSortBy} onAdd={() => openEditor()} onToggle={toggleTask} onEdit={openEditor} onDelete={deleteTask} />}
-        {activePage === "focus" && <FocusPage tasks={tasks} sessions={sessions} onComplete={completeFocusSession} />}
+        {activePage === "focus" && <FocusPage tasks={tasks} sessions={sessions} onComplete={completeFocusSession} dailyGoal={dailyGoal} />}
         {activePage === "schedule" && <SchedulePage tasks={tasks} onNavigate={setActivePage} />}
         {activePage === "analytics" && <AnalyticsPage tasks={tasks} sessions={sessions} stats={stats} />}
         {activePage === "settings" && <SettingsPage dailyGoal={dailyGoal} onGoalChange={setDailyGoal} onExport={exportBackup} onImport={() => fileInputRef.current?.click()} onReset={resetData} />}
@@ -244,9 +244,10 @@ function App() {
 function OverviewPage({ tasks, stats, sessions, todayFocusMinutes, dailyGoal, onNavigate, onAdd, onToggle }) {
   const activeTasks = tasks.filter((task) => !task.completed).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).slice(0, 4);
   const overdue = tasks.filter(isOverdue).length;
+  const weekKeys = new Set(getWeekDays().map((day) => day.key));
   const weekMinutes = sessions
-    .filter((session) => session.type === "focus" && Date.now() - new Date(session.createdAt).getTime() <= 7 * 86400000)
-    .reduce((sum, session) => sum + session.minutes, 0);
+    .filter((session) => session.type === "focus" && weekKeys.has(getLocalDateKey(session.createdAt)))
+    .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
   return (
     <div className="page-container">
@@ -297,7 +298,7 @@ function OverviewPage({ tasks, stats, sessions, todayFocusMinutes, dailyGoal, on
       <section className="week-strip">
         <div><span className="eyebrow">ОСТАННІ 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>зосередженої роботи</small></div>
         <div className="week-strip-right"><div className="mini-bars">{getWeekDays().map((day) => {
-          const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+          const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
           return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${Math.max(5, Math.min(100, minutes / 120 * 100))}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
         })}</div></div>
       </section>
@@ -329,8 +330,8 @@ function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, on
   );
 }
 
-function FocusPage({ tasks, sessions, onComplete }) {
-  return <div className="page-container"><PageIntro eyebrow="КЕРОВАНА УВАГА" title="Режим фокусу" description="Працюй короткими інтервалами, відпочивай за планом і накопичуй історію навчання." /><FocusTimer tasks={tasks} sessions={sessions} onSessionComplete={onComplete} /></div>;
+function FocusPage({ tasks, sessions, onComplete, dailyGoal }) {
+  return <div className="page-container"><PageIntro eyebrow="КЕРОВАНА УВАГА" title="Режим фокусу" description="Працюй короткими інтервалами, відпочивай за планом і накопичуй історію навчання." /><FocusTimer tasks={tasks} sessions={sessions} onSessionComplete={onComplete} dailyGoal={dailyGoal} /></div>;
 }
 
 function SchedulePage({ tasks, onNavigate }) {
@@ -356,7 +357,7 @@ function SchedulePage({ tasks, onNavigate }) {
 
 function AnalyticsPage({ tasks, sessions, stats }) {
   const days = getWeekDays().map((day) => {
-    const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+    const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
     return { ...day, minutes };
   });
   const maxMinutes = Math.max(60, ...days.map((day) => day.minutes));
