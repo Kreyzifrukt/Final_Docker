@@ -14,6 +14,7 @@ export const initialAnnouncements = [
     category: "Пошук напарника",
     subject: "React",
     authorName: "Студент",
+    isOwner: true,
     contact: "Напишіть у навчальний чат",
     createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
   },
