@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays, Check,
   CheckCircle2, Clock3, Download, FileUp, Flame, LayoutDashboard,
   ListChecks, Plus, Search, Settings, Target, Trash2, TrendingUp,
-  XCircle, Zap, GraduationCap, Megaphone, ClipboardList,
+  XCircle, Zap, Megaphone,
 } from "lucide-react";
 import FocusTimer from "./components/FocusTimer.jsx";
 import TaskCard from "./components/TaskCard.jsx";
@@ -13,7 +13,7 @@ import BoardPage from "./components/BoardPage.jsx";
 import LessonEditor from "./components/LessonEditor.jsx";
 import AnnouncementEditor from "./components/AnnouncementEditor.jsx";
 import { initialTasks } from "./data/initialTasks.js";
-import { getCurrentWeekDay, initialLessons, WEEK_DAYS } from "./data/initialLessons.js";
+import { initialLessons, WEEK_DAYS } from "./data/initialLessons.js";
 import { initialAnnouncements } from "./data/initialAnnouncements.js";
 import { findLessonConflict } from "./utils/schedule.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
