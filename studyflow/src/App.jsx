@@ -1,0 +1,428 @@
+import { useMemo, useRef, useState } from "react";
+import {
+  AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays, Check,
+  CheckCircle2, Clock3, Download, FileUp, Flame, LayoutDashboard,
+  ListChecks, Plus, Search, Settings, Target, Trash2, TrendingUp,
+  XCircle, Zap,
+} from "lucide-react";
+import FocusTimer from "./components/FocusTimer.jsx";
+import TaskCard from "./components/TaskCard.jsx";
+import TaskEditor from "./components/TaskEditor.jsx";
+import { initialTasks } from "./data/initialTasks.js";
+import { useLocalStorage } from "./hooks/useLocalStorage.js";
+import { formatDate, getRelativeDateLabel, getTodayString, isOverdue } from "./utils/date.js";
+
+const NAVIGATION = [
+  { id: "overview", label: "Огляд", icon: LayoutDashboard },
+  { id: "tasks", label: "Мої завдання", icon: ListChecks },
+  { id: "focus", label: "Фокус-таймер", icon: AlarmClock },
+  { id: "schedule", label: "Розклад", icon: CalendarDays },
+  { id: "analytics", label: "Аналітика", icon: TrendingUp },
+  { id: "settings", label: "Налаштування", icon: Settings },
+];
+
+const PAGE_TITLES = Object.fromEntries(NAVIGATION.map((item) => [item.id, item.label]));
+
+function getWeekDays() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    return {
+      key: getTodayString(date),
+      label: new Intl.DateTimeFormat("uk-UA", { weekday: "short" }).format(date),
+      dateLabel: new Intl.DateTimeFormat("uk-UA", { day: "numeric" }).format(date),
+    };
+  });
+}
+
+function App() {
+  const [tasks, setTasks] = useLocalStorage("studyflow-tasks-v2", initialTasks);
+  const [sessions, setSessions] = useLocalStorage("studyflow-sessions-v1", []);
+  const [dailyGoal, setDailyGoal] = useLocalStorage("studyflow-daily-goal", 120);
+  const [activePage, setActivePage] = useState("overview");
+  const [filter, setFilter] = useState("Усі");
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState("date");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [notice, setNotice] = useState("");
+  const fileInputRef = useRef(null);
+
+  const today = getTodayString();
+  const todaySessions = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === today);
+  const todayFocusMinutes = todaySessions.reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
+
+  const stats = useMemo(() => {
+    const completed = tasks.filter((task) => task.completed).length;
+    const overdue = tasks.filter(isOverdue).length;
+    const totalMinutes = sessions
+      .filter((session) => session.type === "focus")
+      .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
+    return {
+      total: tasks.length,
+      completed,
+      remaining: tasks.length - completed,
+      overdue,
+      percent: tasks.length ? Math.round((completed / tasks.length) * 100) : 0,
+      focusHours: Math.floor(totalMinutes / 60),
+      focusRemainder: totalMinutes % 60,
+    };
+  }, [tasks, sessions]);
+
+  const visibleTasks = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("uk-UA");
+    const priorityRank = { Високий: 0, Середній: 1, Низький: 2 };
+
+    return tasks
+      .filter((task) => {
+        const matchesFilter =
+          filter === "Усі" ||
+          (filter === "Активні" && !task.completed) ||
+          (filter === "Виконані" && task.completed) ||
+          (filter === "Прострочені" && isOverdue(task));
+        const haystack = `${task.title} ${task.subject} ${task.description ?? ""}`.toLocaleLowerCase("uk-UA");
+        return matchesFilter && haystack.includes(normalizedQuery);
+      })
+      .sort((a, b) => {
+        if (sortBy === "priority") return (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1);
+        if (sortBy === "newest") return new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0);
+        if (sortBy === "name") return a.title.localeCompare(b.title, "uk");
+        return (a.date || "9999-99-99").localeCompare(b.date || "9999-99-99");
+      });
+  }, [tasks, filter, query, sortBy]);
+
+  function saveTask(taskData) {
+    setTasks((current) => {
+      const exists = current.some((item) => item.id === taskData.id);
+      return exists
+        ? current.map((item) => item.id === taskData.id ? taskData : item)
+        : [taskData, ...current];
+    });
+    setEditingTask(null);
+  }
+
+  function toggleTask(taskId) {
+    setTasks((current) => current.map((task) => {
+      if (task.id !== taskId) return task;
+      const completed = !task.completed;
+      return {
+        ...task,
+        completed,
+        completedAt: completed ? new Date().toISOString() : null,
+      };
+    }));
+  }
+
+  function deleteTask(taskId) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task || !window.confirm(`Видалити завдання «${task.title}»?`)) return;
+    setTasks((current) => current.filter((item) => item.id !== taskId));
+  }
+
+  function openEditor(task = null) {
+    setEditingTask(task);
+    setEditorOpen(true);
+  }
+
+  function completeFocusSession(session) {
+    setSessions((current) => [session, ...current].slice(0, 500));
+  }
+
+  function exportBackup() {
+    const backup = {
+      application: "StudyFlow",
+      schemaVersion: 2,
+      exportedAt: new Date().toISOString(),
+      tasks,
+      sessions,
+      dailyGoal,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `studyflow-backup-${today}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setNotice("Резервну копію сформовано та завантажено.");
+  }
+
+  async function importBackup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const validTasks = Array.isArray(parsed.tasks) && parsed.tasks.every(
+        (task) => task && typeof task.id !== "undefined" && typeof task.title === "string" && typeof task.subject === "string"
+      );
+      const validSessions = Array.isArray(parsed.sessions ?? []);
+      if (!validTasks || !validSessions) {
+        throw new Error("Файл не містить коректного списку завдань або сесій.");
+      }
+      if (!window.confirm("Імпорт замінить поточні завдання та історію фокусу. Продовжити?")) return;
+      setTasks(parsed.tasks);
+      setSessions(parsed.sessions ?? []);
+      if (Number.isFinite(parsed.dailyGoal)) setDailyGoal(Math.min(600, Math.max(15, parsed.dailyGoal)));
+      setNotice("Дані успішно відновлено з резервної копії.");
+    } catch (error) {
+      setNotice(`Не вдалося імпортувати файл: ${error.message}`);
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  function resetData() {
+    if (!window.confirm("Відновити демонстраційні дані? Поточний список завдань буде замінено.")) return;
+    setTasks(initialTasks);
+    setSessions([]);
+    setNotice("Демонстраційні дані відновлено.");
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <button className="brand" onClick={() => setActivePage("overview")} aria-label="Перейти на огляд">
+          <span className="brand-mark"><BookOpen size={21} /></span>
+          <span>study<span>flow</span><small>STUDENT WORKSPACE</small></span>
+        </button>
+
+        <div className="sidebar-label">РОБОЧИЙ ПРОСТІР</div>
+        <nav className="navigation" aria-label="Головна навігація">
+          {NAVIGATION.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.id} className={activePage === item.id ? "nav-link active" : "nav-link"} onClick={() => setActivePage(item.id)}>
+                <Icon size={18} strokeWidth={1.9} /><span>{item.label}</span>
+                {item.id === "tasks" && stats.remaining > 0 && <span className="nav-count">{stats.remaining}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-goal">
+            <div className="goal-heading"><Target size={16} /><span>ДЕННА ЦІЛЬ</span></div>
+            <strong>{todayFocusMinutes} <small>/ {dailyGoal} хв</small></strong>
+            <div className="goal-track"><span style={{ width: `${Math.min(100, todayFocusMinutes / Math.max(1, dailyGoal) * 100)}%` }} /></div>
+            <p>{todayFocusMinutes >= dailyGoal ? "Ціль досягнуто. Гарна робота!" : `Ще ${Math.max(0, dailyGoal - todayFocusMinutes)} хв до мети`}</p>
+          </div>
+          <div className="profile">
+            <div className="avatar">С</div>
+            <div><strong>Студент</strong><span>Особистий простір</span></div>
+            <span className="profile-status" title="Дані зберігаються локально" />
+          </div>
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="breadcrumb">Мій простір <span>/</span> {PAGE_TITLES[activePage]}</div>
+          <div className="topbar-right">
+            <span className="today-label">{new Intl.DateTimeFormat("uk-UA", { dateStyle: "full" }).format(new Date())}</span>
+            <div className="top-avatar">С</div>
+          </div>
+        </header>
+
+        {notice && <div className="notice-bar"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Закрити повідомлення"><XCircle size={16} /></button></div>}
+
+        {activePage === "overview" && <OverviewPage tasks={tasks} stats={stats} sessions={sessions} todayFocusMinutes={todayFocusMinutes} dailyGoal={dailyGoal} onNavigate={setActivePage} onAdd={() => openEditor()} onToggle={toggleTask} />}
+        {activePage === "tasks" && <TasksPage tasks={visibleTasks} filter={filter} query={query} sortBy={sortBy} onFilter={setFilter} onQuery={setQuery} onSort={setSortBy} onAdd={() => openEditor()} onToggle={toggleTask} onEdit={openEditor} onDelete={deleteTask} />}
+        {activePage === "focus" && <FocusPage tasks={tasks} sessions={sessions} onComplete={completeFocusSession} />}
+        {activePage === "schedule" && <SchedulePage tasks={tasks} onNavigate={setActivePage} />}
+        {activePage === "analytics" && <AnalyticsPage tasks={tasks} sessions={sessions} stats={stats} />}
+        {activePage === "settings" && <SettingsPage dailyGoal={dailyGoal} onGoalChange={setDailyGoal} onExport={exportBackup} onImport={() => fileInputRef.current?.click()} onReset={resetData} />}
+
+        <input ref={fileInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importBackup} />
+      </main>
+
+      <TaskEditor open={editorOpen} task={editingTask} onClose={() => { setEditorOpen(false); setEditingTask(null); }} onSave={saveTask} />
+    </div>
+  );
+}
+
+function OverviewPage({ tasks, stats, sessions, todayFocusMinutes, dailyGoal, onNavigate, onAdd, onToggle }) {
+  const activeTasks = tasks.filter((task) => !task.completed).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).slice(0, 4);
+  const overdue = tasks.filter(isOverdue).length;
+  const weekMinutes = sessions
+    .filter((session) => session.type === "focus" && Date.now() - new Date(session.createdAt).getTime() <= 7 * 86400000)
+    .reduce((sum, session) => sum + session.minutes, 0);
+
+  return (
+    <div className="page-container">
+      <section className="welcome-banner">
+        <div className="welcome-content">
+          <div className="welcome-kicker"><Zap size={14} /> ТВОЯ СИСТЕМА НАВЧАННЯ</div>
+          <h1>Працюй з фокусом.<br /><span>Бач свій прогрес.</span></h1>
+          <p>Плануй навчання, розподіляй час і перетворюй великі цілі на послідовні кроки.</p>
+          <button className="button button-light" onClick={onAdd}><Plus size={16} /> Створити завдання</button>
+        </div>
+        <div className="welcome-visual" aria-hidden="true">
+          <div className="visual-ring ring-one" /><div className="visual-ring ring-two" />
+          <div className="visual-stat"><span>ЗАВЕРШЕНО</span><strong>{stats.percent}%</strong><div className="visual-track"><i style={{ width: `${stats.percent}%` }} /></div><small>{stats.completed} із {stats.total} завдань</small></div>
+          <div className="visual-spark">✦</div>
+        </div>
+      </section>
+
+      <div className="section-heading"><div><span className="eyebrow">ПОКАЗНИКИ</span><h2>Навчання в цифрах</h2></div><button className="text-button" onClick={() => onNavigate("analytics")}>Відкрити аналітику <ArrowRight size={15} /></button></div>
+      <section className="stats-grid">
+        <StatCard icon={ListChecks} tone="purple" label="Усього завдань" value={stats.total} note="У твоєму плані" />
+        <StatCard icon={CheckCircle2} tone="green" label="Виконано" value={stats.completed} note={`${stats.percent}% від усіх`} />
+        <StatCard icon={Clock3} tone="orange" label="Залишилося" value={stats.remaining} note="Поточні завдання" />
+        <StatCard icon={Flame} tone="blue" label="Час фокусу" value={stats.focusHours ? `${stats.focusHours}г ${stats.focusRemainder}хв` : `${stats.focusRemainder} хв`} note="Усього зафіксовано" />
+      </section>
+
+      <div className="content-grid">
+        <section className="panel task-panel">
+          <div className="panel-heading"><div><span className="eyebrow">НА ЧЕРЗІ</span><h2>Найближчі завдання</h2></div><button className="text-button" onClick={() => onNavigate("tasks")}>Усі завдання <ArrowRight size={14} /></button></div>
+          {activeTasks.length ? <div className="dashboard-task-list">
+            {activeTasks.map((task) => <div className="compact-task" key={task.id}>
+              <button className={`task-check ${task.completed ? "checked" : ""}`} onClick={() => onToggle(task.id)} aria-label="Позначити виконаним">{task.completed && <Check size={13} />}</button>
+              <div><strong>{task.title}</strong><span>{task.subject}</span></div>
+              <small className={isOverdue(task) ? "due-overdue" : ""}>{getRelativeDateLabel(task.date)}</small>
+            </div>)}
+          </div> : <EmptyState title="План поки порожній" description="Додай перше завдання, щоб почати." action="Створити завдання" onAction={onAdd} />}
+        </section>
+
+        <section className="panel today-panel">
+          <div className="today-icon"><Target size={20} /></div><span className="eyebrow">ФОКУС СЬОГОДНІ</span>
+          <h2>{todayFocusMinutes} <small>із {dailyGoal} хв</small></h2>
+          <div className="progress-track"><span style={{ width: `${Math.min(100, todayFocusMinutes / Math.max(1, dailyGoal) * 100)}%` }} /></div>
+          <p>{todayFocusMinutes >= dailyGoal ? "Денну ціль виконано. Збережи цей ритм." : `Ще ${Math.max(0, dailyGoal - todayFocusMinutes)} хв зосередженої роботи до мети.`}</p>
+          <button className="button button-outline" onClick={() => onNavigate("focus")}><AlarmClock size={15} /> Запустити таймер</button>
+          <div className="today-extra"><span>{overdue}</span><small>прострочених завдань</small></div>
+        </section>
+      </div>
+
+      <section className="week-strip">
+        <div><span className="eyebrow">ОСТАННІ 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>зосередженої роботи</small></div>
+        <div className="week-strip-right"><div className="mini-bars">{getWeekDays().map((day) => {
+          const minutes = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+          return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${Math.max(5, Math.min(100, minutes / 120 * 100))}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
+        })}</div></div>
+      </section>
+    </div>
+  );
+}
+
+function StatCard({ icon: Icon, tone, label, value, note }) {
+  return <article className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-copy"><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>;
+}
+
+function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, onAdd, onToggle, onEdit, onDelete }) {
+  const filters = ["Усі", "Активні", "Виконані", "Прострочені"];
+  return (
+    <div className="page-container">
+      <PageIntro eyebrow="КЕРУВАННЯ НАВЧАННЯМ" title="Мої завдання" description="Створюй завдання, визначай пріоритети та контролюй дедлайни." action={<button className="button button-primary" onClick={onAdd}><Plus size={16} /> Нове завдання</button>} />
+      <div className="tasks-toolbar">
+        <div className="filter-tabs">{filters.map((item) => <button key={item} className={filter === item ? "filter-tab selected" : "filter-tab"} onClick={() => onFilter(item)}>{item}</button>)}</div>
+        <div className="toolbar-actions">
+          <label className="search-box"><Search size={16} /><input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Пошук за назвою або предметом..." /></label>
+          <label className="sort-box"><ArrowDownUp size={15} /><select value={sortBy} onChange={(event) => onSort(event.target.value)} aria-label="Сортування"><option value="date">За терміном</option><option value="priority">За пріоритетом</option><option value="newest">Спочатку нові</option><option value="name">За назвою</option></select></label>
+        </div>
+      </div>
+      <section className="panel all-tasks-panel">
+        <div className="list-heading"><strong>Список завдань</strong><span>Показано {tasks.length} записів</span></div>
+        {tasks.length ? tasks.map((task) => <TaskCard key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />) : <EmptyState title="Завдань не знайдено" description="Зміни фільтр, пошуковий запит або створи нове завдання." action="Додати завдання" onAction={onAdd} />}
+      </section>
+    </div>
+  );
+}
+
+function FocusPage({ tasks, sessions, onComplete }) {
+  return <div className="page-container"><PageIntro eyebrow="КЕРОВАНА УВАГА" title="Режим фокусу" description="Працюй короткими інтервалами, відпочивай за планом і накопичуй історію навчання." /><FocusTimer tasks={tasks} sessions={sessions} onSessionComplete={onComplete} /></div>;
+}
+
+function SchedulePage({ tasks, onNavigate }) {
+  const sorted = [...tasks].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  const grouped = sorted.reduce((result, task) => {
+    const key = task.date || "Без дати";
+    (result[key] ??= []).push(task);
+    return result;
+  }, {});
+  const groups = Object.entries(grouped);
+  return (
+    <div className="page-container">
+      <PageIntro eyebrow="КАЛЕНДАР НАВЧАННЯ" title="Навчальний розклад" description="Усі терміни в одному місці. Прострочені та виконані завдання позначені окремо." />
+      {groups.length ? <div className="schedule-list">{groups.map(([date, dateTasks]) => (
+        <section className="panel schedule-day" key={date}>
+          <div className="schedule-date"><span>{date === "Без дати" ? "—" : new Date(`${date}T00:00:00`).getDate()}</span><div><strong>{date === "Без дати" ? "Без дати" : formatDate(date, { day: "numeric", month: "long", year: "numeric" })}</strong><small>{dateTasks.length} завдань</small></div></div>
+          <div className="schedule-day-tasks">{dateTasks.map((task) => <div className={`schedule-task ${task.completed ? "is-done" : ""}`} key={task.id}><span className={`schedule-bullet ${isOverdue(task) ? "bullet-overdue" : ""}`} /><div><strong>{task.title}</strong><small>{task.subject}</small></div><span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority}</span>{task.completed && <CheckCircle2 className="schedule-done-icon" size={16} />}</div>)}</div>
+        </section>
+      ))}</div> : <EmptyState title="Розклад порожній" description="Створи завдання, щоб додати його до плану." action="Перейти до завдань" onAction={() => onNavigate("tasks")} />}
+    </div>
+  );
+}
+
+function AnalyticsPage({ tasks, sessions, stats }) {
+  const days = getWeekDays().map((day) => {
+    const minutes = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+    return { ...day, minutes };
+  });
+  const maxMinutes = Math.max(60, ...days.map((day) => day.minutes));
+  const subjects = [...new Set(tasks.map((task) => task.subject))].map((subject) => {
+    const subset = tasks.filter((task) => task.subject === subject);
+    const completed = subset.filter((task) => task.completed).length;
+    return { subject, total: subset.length, completed, percent: Math.round(completed / subset.length * 100) };
+  }).sort((a, b) => b.total - a.total);
+
+  return (
+    <div className="page-container">
+      <PageIntro eyebrow="АНАЛІЗ РЕЗУЛЬТАТІВ" title="Твоя аналітика" description="Оцінюй прогрес за завданнями, навчальним часом і предметами." />
+      <section className="analytics-summary">
+        <div className="panel analytics-total"><span className="eyebrow">ЗАГАЛЬНИЙ ПРОГРЕС</span><div className="analytics-number">{stats.percent}<small>%</small></div><div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div><p>{stats.completed} із {stats.total} завдань виконано</p></div>
+        <div className="panel analytics-total"><span className="eyebrow">ПРОСТРОЧЕНІ</span><div className="analytics-number danger-number">{stats.overdue}</div><p>Завдання, термін яких минув, але вони ще не виконані.</p></div>
+        <div className="panel analytics-total"><span className="eyebrow">ЧАС НАВЧАННЯ</span><div className="analytics-number">{stats.focusHours}<small>г</small> {stats.focusRemainder}<small>хв</small></div><p>Загальна тривалість завершених фокус-сесій.</p></div>
+      </section>
+
+      <section className="panel chart-panel">
+        <div className="panel-heading"><div><span className="eyebrow">АКТИВНІСТЬ</span><h2>Фокус за останні 7 днів</h2></div><span className="chart-unit">ХВИЛИНИ</span></div>
+        <div className="bar-chart">{days.map((day) => <div className="bar-column" key={day.key}><strong>{day.minutes || ""}</strong><div className="bar-track"><i style={{ height: `${day.minutes / maxMinutes * 100}%` }} /></div><span>{day.label}</span><small>{day.dateLabel}</small></div>)}</div>
+      </section>
+
+      <section className="panel subjects-panel">
+        <div className="panel-heading"><div><span className="eyebrow">РОЗПОДІЛ ЗА НАПРЯМАМИ</span><h2>Предмети та завершення</h2></div></div>
+        {subjects.length ? subjects.map((item) => <div className="subject-progress-row" key={item.subject}><div className="subject-row-top"><strong>{item.subject}</strong><span>{item.completed}/{item.total} · {item.percent}%</span></div><div className="progress-track"><span style={{ width: `${item.percent}%` }} /></div></div>) : <p className="muted-empty">Створи завдання, щоб зібрати статистику за предметами.</p>}
+      </section>
+    </div>
+  );
+}
+
+function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) {
+  return (
+    <div className="page-container">
+      <PageIntro eyebrow="ПЕРСОНАЛІЗАЦІЯ" title="Налаштування" description="Керуй ціллю навчання та резервними копіями. Дані зберігаються у браузері." />
+      <section className="panel settings-panel">
+        <div className="settings-icon"><Target size={19} /></div>
+        <div className="settings-copy"><strong>Денна ціль фокусу</strong><p>Кількість хвилин зосередженої роботи, до якої прагнеш щодня.</p></div>
+        <label className="goal-input"><input type="number" min="15" max="600" step="15" value={dailyGoal} onChange={(event) => onGoalChange(Math.min(600, Math.max(15, Number(event.target.value) || 15)))} /><span>хв / день</span></label>
+      </section>
+      <section className="panel settings-panel">
+        <div className="settings-icon"><Download size={19} /></div>
+        <div className="settings-copy"><strong>Резервна копія</strong><p>Завантаж файл із завданнями, історією фокусу та налаштуваннями.</p></div>
+        <button className="button button-outline" onClick={onExport}><Download size={15} /> Експортувати JSON</button>
+      </section>
+      <section className="panel settings-panel">
+        <div className="settings-icon"><FileUp size={19} /></div>
+        <div className="settings-copy"><strong>Відновлення даних</strong><p>Імпортуй попередню резервну копію. Поточні дані буде замінено.</p></div>
+        <button className="button button-outline" onClick={onImport}><FileUp size={15} /> Імпортувати JSON</button>
+      </section>
+      <section className="panel settings-panel danger-settings">
+        <div className="settings-icon danger-settings-icon"><Trash2 size={19} /></div>
+        <div className="settings-copy"><strong>Скинути демонстраційні дані</strong><p>Повертає початковий список завдань і очищує історію фокусу.</p></div>
+        <button className="button button-danger" onClick={onReset}>Відновити початкові</button>
+      </section>
+      <div className="privacy-note"><CheckCircle2 size={17} /><p><strong>Конфіденційність:</strong> StudyFlow не надсилає навчальні дані на сервер. Збереження відбувається локально у LocalStorage браузера.</p></div>
+    </div>
+  );
+}
+
+function PageIntro({ eyebrow, title, description, action }) {
+  return <div className="page-intro"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+}
+
+function EmptyState({ title, description, action, onAction }) {
+  return <div className="empty-state"><div className="empty-icon"><BookOpen size={22} /></div><strong>{title}</strong><p>{description}</p>{action && <button className="button button-outline" onClick={onAction}>{action}</button>}</div>;
+}
+
+export default App;
