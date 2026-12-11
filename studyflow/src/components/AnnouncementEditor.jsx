@@ -10,7 +10,7 @@ const emptyAnnouncement = () => ({
   contact: "",
 });
 
-export default function AnnouncementEditor({ open, announcement, onClose, onSave }) {
+export default function AnnouncementEditor({ open, announcement, profileName, onClose, onSave }) {
   const [form, setForm] = useState(emptyAnnouncement);
   const [error, setError] = useState("");
 
@@ -47,7 +47,7 @@ export default function AnnouncementEditor({ open, announcement, onClose, onSave
       description: form.description.trim(),
       subject: form.subject.trim(),
       contact: form.contact.trim(),
-      authorName: announcement?.authorName ?? "Студент",
+      authorName: announcement?.authorName ?? (profileName?.trim() || "Студент"),
       isOwner: true,
       createdAt: announcement?.createdAt ?? new Date().toISOString(),
     });
