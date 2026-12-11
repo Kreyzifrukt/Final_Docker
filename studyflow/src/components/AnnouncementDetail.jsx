@@ -56,7 +56,7 @@ export default function AnnouncementDetail({
         </div>
 
         <div className="announcement-detail-meta">
-          <span><UserRound size={14} /> {announcement.authorName || "Студент"}</span>
+          <span><UserRound size={14} /> {announcement.authorName || "Студент"}{announcement.authorGroup ? ` · ${announcement.authorGroup}` : ""}</span>
           <span><CalendarClock size={14} /> {formatCommentDate(announcement.createdAt)}</span>
           {announcement.subject && <span>{announcement.subject}</span>}
         </div>
