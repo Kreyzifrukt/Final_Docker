@@ -1,5 +1,5 @@
 # Етап 1: встановлюємо залежності та збираємо React-застосунок.
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
@@ -11,8 +11,8 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-# Етап 2: використовуємо легкий Nginx для роздачі готових файлів.
-FROM nginx:1.27-alpine
+# Етап 2: використовуємо стабільний образ Nginx для роздачі статичних файлів.
+FROM nginx:stable-alpine
 
 # Замінюємо стандартну конфігурацію Nginx нашою конфігурацією.
 COPY nginx.conf /etc/nginx/conf.d/default.conf
