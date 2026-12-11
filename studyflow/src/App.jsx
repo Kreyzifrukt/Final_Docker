@@ -330,7 +330,7 @@ function App() {
 
       <TaskEditor open={editorOpen} task={editingTask} onClose={() => { setEditorOpen(false); setEditingTask(null); }} onSave={saveTask} />
       <LessonEditor open={lessonEditorOpen} lesson={editingLesson} onClose={() => { setLessonEditorOpen(false); setEditingLesson(null); }} onSave={saveLesson} />
-      <AnnouncementEditor open={announcementEditorOpen} announcement={editingAnnouncement} profileName={profile.displayName} onClose={() => { setAnnouncementEditorOpen(false); setEditingAnnouncement(null); }} onSave={saveAnnouncement} />
+      <AnnouncementEditor open={announcementEditorOpen} announcement={editingAnnouncement} profileName={profile.displayName} profileGroup={profile.group} onClose={() => { setAnnouncementEditorOpen(false); setEditingAnnouncement(null); }} onSave={saveAnnouncement} />
     </div>
   );
 }
