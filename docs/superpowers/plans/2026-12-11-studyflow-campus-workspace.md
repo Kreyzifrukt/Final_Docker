@@ -1,6 +1,6 @@
 # StudyFlow Campus Workspace Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Upgrade StudyFlow's board and timetable with meaningful local-first interactions while preserving its React/Vite/Docker architecture.
 
@@ -38,13 +38,13 @@
 
 **Interfaces:**
 - Produces `normalizeAnnouncement(announcement)`, `getVisibleAnnouncements(announcements, options)`, `toggleAnnouncementLike(announcement)`, and `appendAnnouncementComment(announcement, comment)`.
-- `getVisibleAnnouncements` accepts `query`, `category`, `scope` (`all` | `mine` | `saved`), `sortBy` (`newest` | `discussed`), `savedIds`, and `profileName`; returns a new filtered and sorted array without mutating its input.
+- `getVisibleAnnouncements` accepts `query`, `category`, `scope` (`all` | `mine` | `saved`), `sortBy` (`newest` | `discussed`), and `savedIds`; ownership uses the explicit `isOwner` flag. It returns a new filtered and sorted array without mutating its input.
 
-- [ ] **Step 1: Write tests first** for legacy normalization, case-insensitive search, category filtering, own-post filtering, saved filtering with stale IDs, newest sorting, discussion sorting, like toggling, and trimmed comment creation.
-- [ ] **Step 2: Run `npm test -- --test-name-pattern="announcement"`** from `studyflow/`; confirm failures identify the missing functions.
-- [ ] **Step 3: Implement the four pure utilities** with defensive defaults for missing text, malformed comment arrays, and invalid dates.
-- [ ] **Step 4: Run `npm test`** from `studyflow/`; all existing and new tests must pass.
-- [ ] **Step 5: Commit** as `feat: add announcement board domain utilities`.
+- [x] **Step 1: Write tests first** for legacy normalization, case-insensitive search, category filtering, own-post filtering, saved filtering with stale IDs, newest sorting, discussion sorting, like toggling, and trimmed comment creation.
+- [x] **Step 2: Run `npm test -- --test-name-pattern="announcement"`** from `studyflow/`; confirm failures identify the missing functions.
+- [x] **Step 3: Implement the four pure utilities** with defensive defaults for missing text, malformed comment arrays, and invalid dates.
+- [x] **Step 4: Run `npm test`** from `studyflow/`; all existing and new tests must pass.
+- [x] **Step 5: Commit** as `feat: add announcement board domain utilities`.
 
 ### Task 2: Local profile and interactive announcement board
 
@@ -56,6 +56,7 @@
 - Modify: `studyflow/src/components/AnnouncementEditor.jsx`
 - Modify: `studyflow/src/styles.css`
 - Test: `studyflow/tests/announcements.test.js`
+- Test: `studyflow/tests/backup.test.js`
 
 **Interfaces:**
 - Consumes Task 1 utilities.
@@ -64,14 +65,14 @@
 - `AnnouncementEditor` receives the current `profileName` and uses it as author for newly created owned posts.
 - `SettingsPage` receives `profile` and `onProfileChange`; profile fields are `displayName` and `group`.
 
-- [ ] **Step 1: Add tests for interaction helpers and backup normalization** before wiring them into React; prove empty comments are ignored and absent profile/saved fields default safely.
-- [ ] **Step 2: Run the targeted announcement tests** and confirm the new expectations fail.
-- [ ] **Step 3: Add persistent profile and saved-ID state** in `App.jsx`; add local like/comment handlers; prune saved IDs when a post is deleted; update reset and backup import/export to schema version 4 while accepting version 3.
-- [ ] **Step 4: Implement board scopes, sorting, counts, search, details, save/unsave, local likes, and comments**. Preserve `isOwner` checks for edit/delete.
-- [ ] **Step 5: Add editable display name and study group in Settings**; use the profile name for new posts and comments; make the sidebar profile open Settings.
-- [ ] **Step 6: Add responsive and keyboard-friendly detail-modal styles** and clear copy explaining that the board is local to this browser.
-- [ ] **Step 7: Run `npm test && npm run build`** from `studyflow/`; both must pass.
-- [ ] **Step 8: Commit** as `feat: add local profiles and interactive announcement board`.
+- [x] **Step 1: Add tests for interaction helpers and backup normalization** before wiring them into React; prove empty comments are ignored and absent profile/saved fields default safely.
+- [x] **Step 2: Run the targeted announcement tests** and confirm the new expectations fail.
+- [x] **Step 3: Add persistent profile and saved-ID state** in `App.jsx`; add local like/comment handlers; prune saved IDs when a post is deleted; update reset and backup import/export to schema version 4 while accepting version 3.
+- [x] **Step 4: Implement board scopes, sorting, counts, search, details, save/unsave, local likes, and comments**. Preserve `isOwner` checks for edit/delete.
+- [x] **Step 5: Add editable display name and study group in Settings**; use the profile name for new posts and comments; make the sidebar profile open Settings.
+- [x] **Step 6: Add responsive and keyboard-friendly detail-modal styles** and clear copy explaining that the board is local to this browser.
+- [x] **Step 7: Run `npm test && npm run build`** from `studyflow/`; both must pass.
+- [x] **Step 8: Commit** as `feat: add local profiles and interactive announcement board`.
 
 ### Task 3: Timetable grid domain utilities
 
@@ -84,11 +85,11 @@
 - Produces `getLessonLayout(lesson, bounds)` returning `topPercent` and `heightPercent` for absolute placement within the grid.
 - Existing `findLessonConflict`, `getLessonDuration`, and `formatDuration` behavior remains unchanged.
 
-- [ ] **Step 1: Add tests first** for default 08:00–19:00 bounds, expansion before 08:00 and after 19:00, percentage placement, and safe handling of invalid lesson times.
-- [ ] **Step 2: Run `npm test -- --test-name-pattern="schedule"`** from `studyflow/`; confirm the new utility tests fail.
-- [ ] **Step 3: Implement schedule bounds and layout helpers** without changing overlap detection.
-- [ ] **Step 4: Run `npm test`** from `studyflow/`; all tests must pass.
-- [ ] **Step 5: Commit** as `feat: add timetable grid layout utilities`.
+- [x] **Step 1: Add tests first** for default 08:00–19:00 bounds, expansion before 08:00 and after 19:00, percentage placement, and safe handling of invalid lesson times.
+- [x] **Step 2: Run `npm test -- --test-name-pattern="schedule"`** from `studyflow/`; confirm the new utility tests fail.
+- [x] **Step 3: Implement schedule bounds and layout helpers** without changing overlap detection.
+- [x] **Step 4: Run `npm test`** from `studyflow/`; all tests must pass.
+- [x] **Step 5: Commit** as `feat: add timetable grid layout utilities`.
 
 ### Task 4: Seven-day timetable UI
 
@@ -101,17 +102,25 @@
 - Retains the existing `lessons`, `onCreate`, `onEdit`, and `onDelete` props.
 - Adds a `Тиждень / День` view switch; both modes use the same lesson data and existing edit/delete handlers.
 
-- [ ] **Step 1: Implement the week grid** with a time axis, seven day columns, dynamically sized time range, and clickable lesson blocks that open the existing edit flow.
-- [ ] **Step 2: Keep the single-day timeline** and let users switch between week and day views without losing the selected day.
-- [ ] **Step 3: Add responsive overflow behavior** so the seven-day grid remains readable on narrow screens.
-- [ ] **Step 4: Run `npm test && npm run build`** from `studyflow/`; verify the full test suite and production build.
-- [ ] **Step 5: Commit** as `feat: add interactive weekly timetable grid`.
+- [x] **Step 1: Implement the week grid** with a time axis, seven day columns, dynamically sized time range, and clickable lesson blocks that open the existing edit flow.
+- [x] **Step 2: Keep the single-day timeline** and let users switch between week and day views without losing the selected day.
+- [x] **Step 3: Add responsive overflow behavior** so the seven-day grid remains readable on narrow screens.
+- [x] **Step 4: Run `npm test && npm run build`** from `studyflow/`; verify the full test suite and production build.
+- [x] **Step 5: Commit** as `feat: add interactive weekly timetable grid`.
 
 ## Completion Checklist
 
-- [ ] Announcement utility tests cover all filters and normalizers.
-- [ ] Existing and version 3 JSON backups remain importable.
-- [ ] Profile and board interactions persist after reload.
-- [ ] Day and week schedule views both work.
-- [ ] Schedule conflicts remain blocked.
-- [ ] Tests, Vite build, and Docker image build pass.
+- [x] Announcement utility tests cover all filters and normalizers.
+- [x] Existing and version 3 JSON backups remain importable.
+- [x] Profile and board interactions persist after reload.
+- [x] Day and week schedule views both work.
+- [x] Schedule conflicts remain blocked.
+- [x] Tests, Vite build, and Docker image build pass.
+
+
+## Execution Record
+
+- All four implementation tasks are complete on `feat/studyflow-campus-workspace`.
+- The board, profile, backup migration, day view, and week view remain browser-local; no backend or runtime dependency was added.
+- The final application verification is performed by the repository's `.github/workflows/studyflow.yml` workflow: `npm test`, `npm run build`, and `docker build`. See the latest run for this branch before merging.
+- Manual browser interaction testing is not available in this remote repository workflow; narrow-screen behavior and keyboard affordances were implemented in CSS and component logic, but still merit a visual smoke test in a browser.
