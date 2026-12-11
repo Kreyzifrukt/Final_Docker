@@ -1,8 +1,9 @@
+# Залежності та результат локальної збірки не потрібні в Docker-контексті.
 node_modules
 dist
+
+# Історія Git та файли документації не потрібні для створення образу.
 .git
 .gitignore
-Dockerfile
-docker-compose.yml
 README.md
 DEFENSE_UA.md
