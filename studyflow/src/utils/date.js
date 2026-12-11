@@ -5,7 +5,7 @@ export function getTodayString(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export function formatDate(dateString, options = { day: "numeric", month: "long" }) {
+export function getLocalDateKey(timestamp) {\n  const date = new Date(timestamp);\n  return Number.isNaN(date.getTime()) ? "" : getTodayString(date);\n}\n\nexport function formatDate(dateString, options = { day: "numeric", month: "long" }) {
   if (!dateString) return "Без терміну";
   const date = new Date(`${dateString}T00:00:00`);
   if (Number.isNaN(date.getTime())) return "Некоректна дата";
