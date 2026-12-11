@@ -6,7 +6,14 @@ export function loadTasks() {
   try {
     const savedTasks = localStorage.getItem(STORAGE_KEY);
 
-    return savedTasks ? JSON.parse(savedTasks) : [];
+    if (!savedTasks) {
+      return [];
+    }
+
+    // Перевіряємо, що збережені дані справді є масивом завдань.
+    const parsedTasks = JSON.parse(savedTasks);
+
+    return Array.isArray(parsedTasks) ? parsedTasks : [];
   } catch (error) {
     console.error("Не вдалося завантажити завдання:", error);
     return [];
