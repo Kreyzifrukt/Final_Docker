@@ -26,6 +26,15 @@ export default function AnnouncementDetail({
     setComment("");
   }, [announcement?.id]);
 
+  useEffect(() => {
+    if (!announcement) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [announcement?.id, onClose]);
+
   if (!announcement) return null;
 
   const comments = Array.isArray(announcement.comments) ? announcement.comments : [];
@@ -52,7 +61,7 @@ export default function AnnouncementDetail({
             <span className="eyebrow"><Tag size={12} /> {announcement.category || "Інше"}</span>
             <h2 id="announcement-detail-title">{announcement.title}</h2>
           </div>
-          <button className="icon-button" type="button" onClick={onClose} aria-label="Закрити"><X size={19} /></button>
+          <button className="icon-button" type="button" autoFocus onClick={onClose} aria-label="Закрити"><X size={19} /></button>
         </div>
 
         <div className="announcement-detail-meta">
