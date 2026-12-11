@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import TaskForm from "./components/TaskForm.jsx";
 import TaskList from "./components/TaskList.jsx";
 import ProgressCard from "./components/ProgressCard.jsx";
@@ -19,21 +19,19 @@ function App() {
   // Підраховуємо виконані завдання для блоку статистики.
   const completedTasks = tasks.filter((task) => task.completed).length;
 
-  // useMemo перераховує список лише тоді, коли змінюються завдання або фільтри.
-  const visibleTasks = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+  // Відбираємо завдання за вибраним фільтром і пошуковим запитом.
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
-    return tasks.filter((task) => {
-      const matchesFilter =
-        activeFilter === "Усі" ||
-        (activeFilter === "Активні" && !task.completed) ||
-        (activeFilter === "Виконані" && task.completed);
+  const visibleTasks = tasks.filter((task) => {
+    const matchesFilter =
+      activeFilter === "Усі" ||
+      (activeFilter === "Активні" && !task.completed) ||
+      (activeFilter === "Виконані" && task.completed);
 
-      const matchesSearch = task.title.toLowerCase().includes(normalizedQuery);
+    const matchesSearch = task.title.toLowerCase().includes(normalizedQuery);
 
-      return matchesFilter && matchesSearch;
-    });
-  }, [tasks, activeFilter, searchQuery]);
+    return matchesFilter && matchesSearch;
+  });
 
   // Створюємо новий об'єкт завдання та додаємо його на початок списку.
   function handleAddTask(taskData) {
