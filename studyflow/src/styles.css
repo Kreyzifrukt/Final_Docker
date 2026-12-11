@@ -622,3 +622,59 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .announcement-comment-form { grid-template-columns: 1fr; }
   .announcement-comment-form .button { justify-self: end; }
 }
+
+
+/* Тижнева сітка занять */
+.schedule-view-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+.lesson-view-switch { display: inline-flex; gap: 3px; padding: 4px; border-radius: 9px; background: #eeeff5; }
+.lesson-view-switch button { min-width: 92px; padding: 8px 12px; border: 0; border-radius: 7px; color: #85899d; background: transparent; font-size: 9px; font-weight: 700; }
+.lesson-view-switch button.active { color: #665bd0; background: #fff; box-shadow: 0 2px 7px #30345b0c; }
+.schedule-range-label { display: inline-flex; align-items: center; gap: 6px; color: #9699aa; font-size: 9px; }
+.week-grid-panel { padding: 14px 14px 11px; }
+.week-grid-scroll { width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.week-grid-inner { min-width: 890px; }
+.week-grid-head, .week-grid-body { display: grid; grid-template-columns: 52px repeat(7, minmax(110px, 1fr)); }
+.week-grid-head { position: sticky; top: 0; z-index: 2; background: #fff; }
+.week-time-heading { display: flex; align-items: center; justify-content: center; color: #a0a3b1; font-size: 7px; font-weight: 800; letter-spacing: .8px; }
+.week-day-heading { display: grid; justify-items: center; gap: 3px; min-height: 58px; padding: 8px 4px; border: 0; border-left: 1px solid #f0f1f5; border-radius: 8px 8px 0 0; color: #7c8094; background: #fff; }
+.week-day-heading strong { font: 800 12px Manrope; }
+.week-day-heading span { font-size: 8px; }
+.week-day-heading small { color: #a3a6b4; font-size: 7px; }
+.week-day-heading:hover, .week-day-heading.selected { color: #665bd0; background: #f8f7ff; }
+.week-grid-body { align-items: stretch; border-top: 1px solid #eff0f6; }
+.week-time-track, .week-day-track { position: relative; min-height: 660px; }
+.week-time-track { background: #fff; }
+.week-time-label { position: absolute; left: 0; width: 42px; padding-right: 7px; transform: translateY(-50%); color: #9fa2b0; text-align: right; font-size: 8px; font-variant-numeric: tabular-nums; }
+.week-day-track { border-left: 1px solid #eff0f6; background: linear-gradient(#fff, #fff); }
+.week-hour-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid #eff0f6; pointer-events: none; }
+.week-lesson-block {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 28px;
+  overflow: hidden;
+  padding: 7px 7px;
+  border: 1px solid #e2dfff;
+  border-left: 3px solid #8276e7;
+  border-radius: 7px;
+  color: #6258b9;
+  background: #f3f1ff;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.week-lesson-block:hover { z-index: 2; transform: translateY(-1px); box-shadow: 0 4px 12px #5145bd20; }
+.week-lesson-block strong { width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 8px; line-height: 1.35; }
+.week-lesson-block span, .week-lesson-block small { color: #8d87c7; font-size: 7px; white-space: nowrap; }
+.week-day-empty { position: absolute; top: 50%; left: 0; width: 100%; transform: translateY(-50%); border: 0; color: #b1b3c0; background: transparent; font-size: 8px; }
+.week-grid-hint { margin: 11px 3px 0; color: #a0a3b1; font-size: 8px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .schedule-view-toolbar { align-items: flex-start; flex-direction: column; }
+  .week-grid-panel { padding: 10px 8px; }
+  .week-grid-inner { min-width: 850px; }
+}
