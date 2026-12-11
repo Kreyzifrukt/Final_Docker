@@ -481,12 +481,12 @@ function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) 
       </section>
       <section className="panel settings-panel">
         <div className="settings-icon"><Download size={19} /></div>
-        <div className="settings-copy"><strong>Резервна копія</strong><p>Завантаж файл із завданнями, історією фокусу та налаштуваннями.</p></div>
+        <div className="settings-copy"><strong>Резервна копія</strong><p>Збережи завдання, розклад пар, оголошення, історію фокусу та налаштування.</p></div>
         <button className="button button-outline" onClick={onExport}><Download size={15} /> Експортувати JSON</button>
       </section>
       <section className="panel settings-panel">
         <div className="settings-icon"><FileUp size={19} /></div>
-        <div className="settings-copy"><strong>Відновлення даних</strong><p>Імпортуй попередню резервну копію. Поточні дані буде замінено.</p></div>
+        <div className="settings-copy"><strong>Відновлення даних</strong><p>Імпортуй JSON-копію. Підтримується старий формат без розкладу й оголошень.</p></div>
         <button className="button button-outline" onClick={onImport}><FileUp size={15} /> Імпортувати JSON</button>
       </section>
       <section className="panel settings-panel danger-settings">
