@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays, Check,
   CheckCircle2, Clock3, Download, FileUp, Flame, LayoutDashboard,
   ListChecks, Plus, Search, Settings, Target, Trash2, TrendingUp,
-  XCircle, Zap, Megaphone,
+  XCircle, Zap, Megaphone, UserRound,
 } from "lucide-react";
 import FocusTimer from "./components/FocusTimer.jsx";
 import TaskCard from "./components/TaskCard.jsx";
@@ -16,6 +16,8 @@ import { initialTasks } from "./data/initialTasks.js";
 import { initialLessons, WEEK_DAYS } from "./data/initialLessons.js";
 import { initialAnnouncements } from "./data/initialAnnouncements.js";
 import { findLessonConflict } from "./utils/schedule.js";
+import { appendAnnouncementComment, normalizeAnnouncement, toggleAnnouncementLike } from "./utils/announcements.js";
+import { DEFAULT_PROFILE, normalizeStudyFlowBackup } from "./utils/backup.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { formatDate, getLocalDateKey, getRelativeDateLabel, getTodayString, isOverdue } from "./utils/date.js";
 
@@ -51,6 +53,8 @@ function App() {
   const [dailyGoal, setDailyGoal] = useLocalStorage("studyflow-daily-goal", 120);
   const [lessons, setLessons] = useLocalStorage("studyflow-lessons-v1", initialLessons);
   const [announcements, setAnnouncements] = useLocalStorage("studyflow-announcements-v1", initialAnnouncements);
+  const [profile, setProfile] = useLocalStorage("studyflow-profile-v1", DEFAULT_PROFILE);
+  const [savedAnnouncementIds, setSavedAnnouncementIds] = useLocalStorage("studyflow-saved-announcements-v1", []);
   const [activePage, setActivePage] = useState("overview");
   const [filter, setFilter] = useState("Усі");
   const [query, setQuery] = useState("");
@@ -179,6 +183,31 @@ function App() {
     const post = announcements.find((item) => item.id === announcementId);
     if (!post || !window.confirm("Видалити оголошення «" + post.title + "»?")) return;
     setAnnouncements((current) => current.filter((item) => item.id !== announcementId));
+    setSavedAnnouncementIds((current) => current.filter((id) => id !== announcementId));
+  }
+
+  function toggleAnnouncementLikeById(announcementId) {
+    setAnnouncements((current) => current.map((item) => (
+      item.id === announcementId ? toggleAnnouncementLike(item) : item
+    )));
+  }
+
+  function toggleAnnouncementSaved(announcementId) {
+    setSavedAnnouncementIds((current) => current.includes(announcementId)
+      ? current.filter((id) => id !== announcementId)
+      : [...current, announcementId]);
+  }
+
+  function addAnnouncementComment(announcementId, text) {
+    const comment = {
+      id: crypto.randomUUID(),
+      authorName: profile.displayName || DEFAULT_PROFILE.displayName,
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    setAnnouncements((current) => current.map((item) => (
+      item.id === announcementId ? appendAnnouncementComment(item, comment) : item
+    )));
   }
 
   const completeFocusSession = useCallback((session) => {
@@ -188,13 +217,15 @@ function App() {
   function exportBackup() {
     const backup = {
       application: "StudyFlow",
-      schemaVersion: 3,
+      schemaVersion: 4,
       exportedAt: new Date().toISOString(),
       tasks,
       sessions,
       lessons,
-      announcements,
+      announcements: announcements.map(normalizeAnnouncement),
       dailyGoal,
+      profile,
+      savedAnnouncementIds,
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -210,22 +241,15 @@ function App() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
-      const validTasks = Array.isArray(parsed.tasks) && parsed.tasks.every(
-        (task) => task && typeof task.id !== "undefined" && typeof task.title === "string" && typeof task.subject === "string"
-      );
-      const validSessions = Array.isArray(parsed.sessions ?? []);
-      const validLessons = parsed.lessons === undefined || (Array.isArray(parsed.lessons) && parsed.lessons.every((lesson) => lesson && lesson.id && typeof lesson.subject === "string" && Number.isInteger(lesson.dayOfWeek)));
-      const validAnnouncements = parsed.announcements === undefined || (Array.isArray(parsed.announcements) && parsed.announcements.every((post) => post && post.id && typeof post.title === "string" && typeof post.description === "string"));
-      if (!validTasks || !validSessions || !validLessons || !validAnnouncements) {
-        throw new Error("Файл не містить коректної структури навчальних даних.");
-      }
-      if (!window.confirm("Імпорт замінить завдання, розклад, оголошення та історію фокусу. Продовжити?")) return;
-      setTasks(parsed.tasks);
-      setSessions(parsed.sessions ?? []);
-      if (Array.isArray(parsed.lessons)) setLessons(parsed.lessons);
-      if (Array.isArray(parsed.announcements)) setAnnouncements(parsed.announcements);
-      if (Number.isFinite(parsed.dailyGoal)) setDailyGoal(Math.min(600, Math.max(15, parsed.dailyGoal)));
+      const backup = normalizeStudyFlowBackup(JSON.parse(await file.text()));
+      if (!window.confirm("Імпорт замінить завдання, розклад, оголошення, профіль та історію фокусу. Продовжити?")) return;
+      setTasks(backup.tasks);
+      setSessions(backup.sessions);
+      if (backup.lessons) setLessons(backup.lessons);
+      if (backup.announcements) setAnnouncements(backup.announcements);
+      if (backup.dailyGoal !== null) setDailyGoal(backup.dailyGoal);
+      setProfile(backup.profile);
+      setSavedAnnouncementIds(backup.savedAnnouncementIds);
       setNotice("Дані успішно відновлено з резервної копії.");
     } catch (error) {
       setNotice(`Не вдалося імпортувати файл: ${error.message}`);
@@ -240,6 +264,8 @@ function App() {
     setSessions([]);
     setLessons(initialLessons);
     setAnnouncements(initialAnnouncements);
+    setProfile(DEFAULT_PROFILE);
+    setSavedAnnouncementIds([]);
     setNotice("Демонстраційні дані відновлено.");
   }
 
@@ -271,11 +297,11 @@ function App() {
             <div className="goal-track"><span style={{ width: `${Math.min(100, todayFocusMinutes / Math.max(1, dailyGoal) * 100)}%` }} /></div>
             <p>{todayFocusMinutes >= dailyGoal ? "Ціль досягнуто. Гарна робота!" : `Ще ${Math.max(0, dailyGoal - todayFocusMinutes)} хв до мети`}</p>
           </div>
-          <div className="profile">
-            <div className="avatar">С</div>
-            <div><strong>Студент</strong><span>Особистий простір</span></div>
+          <button className="profile" onClick={() => setActivePage("settings")} aria-label="Відкрити профіль та налаштування">
+            <div className="avatar">{(profile.displayName || "С").slice(0, 1).toLocaleUpperCase("uk-UA")}</div>
+            <div><strong>{profile.displayName || DEFAULT_PROFILE.displayName}</strong><span>{profile.group || "Особистий простір"}</span></div>
             <span className="profile-status" title="Дані зберігаються локально" />
-          </div>
+          </button>
         </div>
       </aside>
 
@@ -284,7 +310,7 @@ function App() {
           <div className="breadcrumb">Мій простір <span>/</span> {PAGE_TITLES[activePage]}</div>
           <div className="topbar-right">
             <span className="today-label">{new Intl.DateTimeFormat("uk-UA", { dateStyle: "full" }).format(new Date())}</span>
-            <div className="top-avatar">С</div>
+            <button className="top-avatar" onClick={() => setActivePage("settings")} aria-label="Відкрити профіль">{(profile.displayName || "С").slice(0, 1).toLocaleUpperCase("uk-UA")}</button>
           </div>
         </header>
 
@@ -294,17 +320,17 @@ function App() {
         {activePage === "tasks" && <TasksPage tasks={visibleTasks} filter={filter} query={query} sortBy={sortBy} onFilter={setFilter} onQuery={setQuery} onSort={setSortBy} onAdd={() => openEditor()} onToggle={toggleTask} onEdit={openEditor} onDelete={deleteTask} />}
         {activePage === "schedule" && <LessonsPage lessons={lessons} onCreate={() => openLessonEditor()} onEdit={openLessonEditor} onDelete={deleteLesson} />}
         {activePage === "deadlines" && <DeadlinesPage tasks={tasks} onNavigate={setActivePage} />}
-        {activePage === "board" && <BoardPage announcements={announcements} onCreate={() => openAnnouncementEditor()} onEdit={openAnnouncementEditor} onDelete={deleteAnnouncement} />}
+        {activePage === "board" && <BoardPage announcements={announcements} profileName={profile.displayName} savedIds={savedAnnouncementIds} onCreate={() => openAnnouncementEditor()} onEdit={openAnnouncementEditor} onDelete={deleteAnnouncement} onToggleLike={toggleAnnouncementLikeById} onToggleSaved={toggleAnnouncementSaved} onAddComment={addAnnouncementComment} />}
         {activePage === "focus" && <FocusPage tasks={tasks} sessions={sessions} onComplete={completeFocusSession} dailyGoal={dailyGoal} />}
         {activePage === "analytics" && <AnalyticsPage tasks={tasks} sessions={sessions} stats={stats} />}
-        {activePage === "settings" && <SettingsPage dailyGoal={dailyGoal} onGoalChange={setDailyGoal} onExport={exportBackup} onImport={() => fileInputRef.current?.click()} onReset={resetData} />}
+        {activePage === "settings" && <SettingsPage profile={profile} onProfileChange={setProfile} dailyGoal={dailyGoal} onGoalChange={setDailyGoal} onExport={exportBackup} onImport={() => fileInputRef.current?.click()} onReset={resetData} />}
 
         <input ref={fileInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importBackup} />
       </main>
 
       <TaskEditor open={editorOpen} task={editingTask} onClose={() => { setEditorOpen(false); setEditingTask(null); }} onSave={saveTask} />
       <LessonEditor open={lessonEditorOpen} lesson={editingLesson} onClose={() => { setLessonEditorOpen(false); setEditingLesson(null); }} onSave={saveLesson} />
-      <AnnouncementEditor open={announcementEditorOpen} announcement={editingAnnouncement} onClose={() => { setAnnouncementEditorOpen(false); setEditingAnnouncement(null); }} onSave={saveAnnouncement} />
+      <AnnouncementEditor open={announcementEditorOpen} announcement={editingAnnouncement} profileName={profile.displayName} onClose={() => { setAnnouncementEditorOpen(false); setEditingAnnouncement(null); }} onSave={saveAnnouncement} />
     </div>
   );
 }
@@ -470,10 +496,18 @@ function AnalyticsPage({ tasks, sessions, stats }) {
   );
 }
 
-function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) {
+function SettingsPage({ profile, onProfileChange, dailyGoal, onGoalChange, onExport, onImport, onReset }) {
   return (
     <div className="page-container">
       <PageIntro eyebrow="ПЕРСОНАЛІЗАЦІЯ" title="Налаштування" description="Керуй ціллю навчання та резервними копіями. Дані зберігаються у браузері." />
+      <section className="panel settings-panel profile-settings-panel">
+        <div className="settings-icon"><UserRound size={19} /></div>
+        <div className="settings-copy"><strong>Локальний профіль</strong><p>Ім’я та група використовуються у твоїх нових оголошеннях і коментарях.</p></div>
+        <div className="profile-fields">
+          <label>Ім’я для публікацій<input maxLength="40" value={profile.displayName} onChange={(event) => onProfileChange((current) => ({ ...current, displayName: event.target.value }))} /></label>
+          <label>Навчальна група<input maxLength="30" value={profile.group} onChange={(event) => onProfileChange((current) => ({ ...current, group: event.target.value }))} placeholder="Наприклад, КН-21" /></label>
+        </div>
+      </section>
       <section className="panel settings-panel">
         <div className="settings-icon"><Target size={19} /></div>
         <div className="settings-copy"><strong>Денна ціль фокусу</strong><p>Кількість хвилин зосередженої роботи, до якої прагнеш щодня.</p></div>
@@ -494,7 +528,7 @@ function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) 
         <div className="settings-copy"><strong>Скинути демонстраційні дані</strong><p>Повертає початковий список завдань і очищує історію фокусу.</p></div>
         <button className="button button-danger" onClick={onReset}>Відновити початкові</button>
       </section>
-      <div className="privacy-note"><CheckCircle2 size={17} /><p><strong>Конфіденційність:</strong> StudyFlow не надсилає навчальні дані на сервер. Збереження відбувається локально у LocalStorage браузера.</p></div>
+      <div className="privacy-note"><CheckCircle2 size={17} /><p><strong>Конфіденційність:</strong> завдання, профіль, оголошення, вподобання та коментарі зберігаються лише в LocalStorage цього браузера. Дошка не є спільною мережею користувачів і не синхронізується між пристроями.</p></div>
     </div>
   );
 }
