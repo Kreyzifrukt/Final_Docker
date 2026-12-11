@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlarmClock, BookOpen, CheckCircle2, Pause, Play, RotateCcw } from "lucide-react";
+import { AlarmClock, BookOpen, CheckCircle2, Pause, Play, RotateCcw } from "lucide-react";\nimport { getLocalDateKey } from "../utils/date.js";
 
 const MODES = {
   focus: { label: "Фокус", seconds: 25 * 60, hint: "Одна справа. Жодних зайвих вкладок." },
@@ -24,8 +24,8 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete }) {
   const progress = ((duration - secondsLeft) / duration) * 100;
   const today = new Date().toDateString();
   const todayFocusMinutes = sessions
-    .filter((session) => session.type === "focus" && new Date(session.createdAt).toDateString() === today)
-    .reduce((sum, session) => sum + session.minutes, 0);
+    .filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === getLocalDateKey(new Date()))
+    .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
   useEffect(() => {
     if (!running) return undefined;
