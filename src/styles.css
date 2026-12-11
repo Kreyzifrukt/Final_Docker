@@ -1,0 +1,716 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #202638;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #202638;
+  --muted: #8790a3;
+  --purple: #6c63e8;
+  --purple-dark: #5750c9;
+  --line: #e9ecf3;
+  --surface: #ffffff;
+}
+
+/* Базові стилі: однакова модель розрахунку розмірів для всіх елементів. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Основна оболонка сторінки та верхня панель навігації. */
+.app-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 76px;
+  padding: 0 max(6vw, calc((100vw - 1280px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -1px;
+}
+
+.brand > span:last-child span {
+  color: var(--purple);
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--purple);
+  border-radius: 11px;
+  font-size: 17px;
+}
+
+.topbar-caption,
+.eyebrow {
+  color: #9aa2b3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.dashboard {
+  width: min(1160px, 88%);
+  margin: 0 auto;
+  padding: 62px 0 76px;
+}
+
+/* Привітальний блок із назвою та коротким описом застосунку. */
+.welcome-section {
+  min-height: 172px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 38px;
+  overflow: hidden;
+}
+
+.welcome-section h1 {
+  margin: 10px 0 9px;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(29px, 4vw, 43px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+}
+
+.welcome-section h1 span {
+  color: var(--purple);
+}
+
+.welcome-description {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.welcome-decoration {
+  width: 145px;
+  height: 145px;
+  display: grid;
+  place-items: center;
+  color: #dcdafe;
+  background: #eeedff;
+  border-radius: 44px;
+  font-size: 76px;
+  transform: rotate(12deg);
+  margin-right: 42px;
+}
+
+/* Основна сітка: панель статистики й форми ліворуч, список праворуч. */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.sidebar {
+  display: grid;
+  gap: 20px;
+}
+
+.progress-card,
+.task-form,
+.tasks-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(35, 43, 75, 0.035);
+}
+
+/* Картка прогресу та форма створення нового завдання. */
+.progress-card {
+  padding: 25px;
+}
+
+.progress-top,
+.section-heading,
+.form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress-card .eyebrow,
+.task-form .eyebrow,
+.section-heading .eyebrow {
+  margin: 0 0 9px;
+}
+
+.progress-top h2 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.progress-top h2 span {
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.progress-count {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+
+.progress-count strong {
+  font-size: 15px;
+}
+
+.progress-count span,
+.progress-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.progress-track {
+  height: 8px;
+  margin-top: 22px;
+  overflow: hidden;
+  background: #eeeff7;
+  border-radius: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8a82f5, #6259dd);
+  border-radius: inherit;
+  transition: width 250ms ease;
+}
+
+.progress-note {
+  margin: 13px 0 0;
+}
+
+.task-form {
+  display: grid;
+  gap: 17px;
+  padding: 25px;
+}
+
+.form-heading {
+  margin-bottom: 2px;
+}
+
+.form-heading h2 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+
+.form-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--purple);
+  background: #f0efff;
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.field > span {
+  color: #555e72;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.field small {
+  color: #a3aabc;
+  font-weight: 400;
+}
+
+.field input,
+.field select,
+.edit-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: #fafbfe;
+  border: 1px solid #e8ebf3;
+  border-radius: 9px;
+  outline: none;
+  font-size: 12px;
+}
+
+.field input:focus,
+.field select:focus,
+.edit-input:focus,
+.search-box:focus-within {
+  border-color: #aaa5f4;
+  box-shadow: 0 0 0 3px rgba(108, 99, 232, 0.08);
+}
+
+.field input::placeholder {
+  color: #b2b8c5;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.primary-button {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 2px;
+  color: #fff;
+  background: var(--purple);
+  border: 0;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.primary-button:hover {
+  background: var(--purple-dark);
+  transform: translateY(-1px);
+}
+
+.primary-button span {
+  font-size: 17px;
+}
+
+.tasks-section {
+  min-height: 520px;
+  padding: 27px;
+}
+
+/* Заголовок списку, поле пошуку та кнопки фільтрів. */
+.section-heading {
+  gap: 18px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+
+.section-heading h2 span {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  margin-left: 5px;
+  color: var(--purple);
+  background: #f0efff;
+  border-radius: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  vertical-align: 3px;
+}
+
+.search-box {
+  width: 190px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  transition: box-shadow 160ms ease;
+}
+
+.search-box > span {
+  color: #9ba3b3;
+  font-size: 20px;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 11px;
+}
+
+.search-box input::placeholder {
+  color: #aab1bf;
+}
+
+.filter-row {
+  display: flex;
+  gap: 7px;
+  margin: 25px 0 18px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-button {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: #858da0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.filter-button.active {
+  color: var(--purple);
+  background: #f0efff;
+}
+
+.filter-button span {
+  min-width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+/* Стилі карток завдань, їхнього статусу та кнопок дій. */
+.task-list {
+  display: grid;
+  gap: 10px;
+}
+
+.task-item {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.task-item:hover {
+  border-color: #dcdafc;
+  background: #fdfdff;
+}
+
+.task-check {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #fff;
+  border: 1.5px solid #d7dbe6;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.task-check.checked {
+  background: var(--purple);
+  border-color: var(--purple);
+}
+
+.task-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.task-title {
+  overflow-wrap: anywhere;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.task-completed .task-title {
+  color: #a5abba;
+  text-decoration: line-through;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.category-label,
+.priority-label,
+.due-date {
+  padding: 4px 7px;
+  color: #7f8799;
+  background: #f4f5f9;
+  border-radius: 5px;
+  font-size: 9px;
+}
+
+.priority-високий {
+  color: #d16b70;
+  background: #fff0f0;
+}
+
+.priority-середній {
+  color: #b68136;
+  background: #fff7e9;
+}
+
+.priority-низький {
+  color: #4e9b83;
+  background: #eaf8f2;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-button {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  color: #929aac;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font-size: 17px;
+}
+
+.icon-button:hover {
+  color: var(--purple);
+  background: #f0efff;
+}
+
+.icon-button.delete-button:hover {
+  color: #d16b70;
+  background: #fff0f0;
+}
+
+.edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.edit-input {
+  min-width: 140px;
+  min-height: 34px;
+  flex: 1;
+}
+
+.small-action {
+  padding: 0 8px;
+  color: #777f91;
+  background: #f4f5f9;
+  border: 0;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.small-action.save-action {
+  color: var(--purple);
+  background: #f0efff;
+}
+
+/* Повідомлення, яке показується, коли список не містить завдань. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  padding: 75px 20px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  color: var(--purple);
+  background: #f0efff;
+  border-radius: 17px;
+  font-size: 25px;
+}
+
+.empty-state h3 {
+  margin: 17px 0 6px;
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+}
+
+.empty-state p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Нижня частина сторінки. */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px max(6vw, calc((100vw - 1280px) / 2));
+  color: #9aa2b3;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+}
+
+.footer span:first-child {
+  color: #6c63e8;
+  font-weight: 700;
+}
+
+/* Адаптація для планшетів і невеликих екранів. */
+@media (max-width: 900px) {
+  .dashboard {
+    width: min(700px, 90%);
+    padding-top: 42px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .welcome-decoration {
+    margin-right: 10px;
+  }
+}
+
+/* Додаткова адаптація для смартфонів. */
+@media (max-width: 620px) {
+  .topbar {
+    height: 64px;
+    padding: 0 5%;
+  }
+
+  .topbar-caption {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  .dashboard {
+    width: 90%;
+    padding: 34px 0 48px;
+  }
+
+  .welcome-section {
+    min-height: 150px;
+    margin-bottom: 25px;
+  }
+
+  .welcome-section h1 {
+    max-width: 330px;
+    font-size: 30px;
+  }
+
+  .welcome-description {
+    max-width: 320px;
+    font-size: 12px;
+  }
+
+  .welcome-decoration {
+    width: 65px;
+    height: 65px;
+    flex: 0 0 65px;
+    margin: 0 0 0 10px;
+    border-radius: 22px;
+    font-size: 35px;
+  }
+
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .tasks-section {
+    padding: 19px 15px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .task-item {
+    gap: 9px;
+    padding: 11px 9px;
+  }
+
+  .task-actions {
+    flex-direction: column;
+  }
+
+  .footer {
+    gap: 10px;
+    padding: 17px 5%;
+  }
+}
