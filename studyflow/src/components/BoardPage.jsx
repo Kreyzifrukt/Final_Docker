@@ -21,14 +21,15 @@ export default function BoardPage({
   const [scope, setScope] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [selectedId, setSelectedId] = useState(null);
+  const safeSavedIds = Array.isArray(savedIds) ? savedIds : [];
 
   const visibleAnnouncements = useMemo(
-    () => getVisibleAnnouncements(announcements, { query, category, scope, savedIds, sortBy }),
-    [announcements, query, category, scope, savedIds, sortBy],
+    () => getVisibleAnnouncements(announcements, { query, category, scope, savedIds: safeSavedIds, sortBy }),
+    [announcements, query, category, scope, safeSavedIds, sortBy],
   );
   const selectedAnnouncement = announcements.find((item) => item.id === selectedId) ?? null;
   const myPosts = announcements.filter((item) => item.isOwner === true).length;
-  const savedCount = announcements.filter((item) => savedIds.includes(item.id)).length;
+  const savedCount = announcements.filter((item) => safeSavedIds.includes(item.id)).length;
 
   return (
     <div className="page-container">
@@ -75,7 +76,7 @@ export default function BoardPage({
           <AnnouncementCard
             key={announcement.id}
             announcement={announcement}
-            isSaved={savedIds.includes(announcement.id)}
+            isSaved={safeSavedIds.includes(announcement.id)}
             onOpen={() => setSelectedId(announcement.id)}
             onToggleLike={() => onToggleLike(announcement.id)}
             onToggleSaved={() => onToggleSaved(announcement.id)}
@@ -92,7 +93,7 @@ export default function BoardPage({
 
       <AnnouncementDetail
         announcement={selectedAnnouncement}
-        isSaved={selectedAnnouncement ? savedIds.includes(selectedAnnouncement.id) : false}
+        isSaved={selectedAnnouncement ? safeSavedIds.includes(selectedAnnouncement.id) : false}
         onClose={() => setSelectedId(null)}
         onToggleLike={onToggleLike}
         onToggleSaved={onToggleSaved}
