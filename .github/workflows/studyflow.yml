@@ -1,0 +1,38 @@
+name: StudyFlow validation
+
+on:
+  push:
+    paths:
+      - "studyflow/**"
+      - ".github/workflows/studyflow.yml"
+  pull_request:
+    paths:
+      - "studyflow/**"
+      - ".github/workflows/studyflow.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: studyflow
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit tests
+        working-directory: studyflow
+        run: npm test
+
+      - name: Build React application
+        working-directory: studyflow
+        run: npm run build
+
+      - name: Build Docker image
+        run: docker build -t studyflow:ci ./studyflow
