@@ -122,5 +122,5 @@
 
 - All four implementation tasks are complete on `feat/studyflow-campus-workspace`.
 - The board, profile, backup migration, day view, and week view remain browser-local; no backend or runtime dependency was added.
-- The final application verification is performed by the repository's `.github/workflows/studyflow.yml` workflow: `npm test`, `npm run build`, and `docker build`. See the latest run for this branch before merging.
+- Final verified application commit: `84929ffae8e20731c274aeee3ec744ca63040a57`. GitHub Actions run **#45** passed: **30/30 tests**, Vite production build, and Docker image build. The branch was advanced afterward by a documentation-only plan status update.
 - Manual browser interaction testing is not available in this remote repository workflow; narrow-screen behavior and keyboard affordances were implemented in CSS and component logic, but still merit a visual smoke test in a browser.
