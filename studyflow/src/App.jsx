@@ -10,7 +10,7 @@ import TaskCard from "./components/TaskCard.jsx";
 import TaskEditor from "./components/TaskEditor.jsx";
 import { initialTasks } from "./data/initialTasks.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
-import { formatDate, getRelativeDateLabel, getTodayString, isOverdue } from "./utils/date.js";
+import { formatDate, getLocalDateKey, getRelativeDateLabel, getTodayString, isOverdue } from "./utils/date.js";
 
 const NAVIGATION = [
   { id: "overview", label: "Огляд", icon: LayoutDashboard },
@@ -50,7 +50,7 @@ function App() {
   const fileInputRef = useRef(null);
 
   const today = getTodayString();
-  const todaySessions = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === today);
+  const todaySessions = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === today);
   const todayFocusMinutes = todaySessions.reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
   const stats = useMemo(() => {
@@ -297,7 +297,7 @@ function OverviewPage({ tasks, stats, sessions, todayFocusMinutes, dailyGoal, on
       <section className="week-strip">
         <div><span className="eyebrow">ОСТАННІ 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>зосередженої роботи</small></div>
         <div className="week-strip-right"><div className="mini-bars">{getWeekDays().map((day) => {
-          const minutes = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+          const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + session.minutes, 0);
           return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${Math.max(5, Math.min(100, minutes / 120 * 100))}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
         })}</div></div>
       </section>
@@ -356,7 +356,7 @@ function SchedulePage({ tasks, onNavigate }) {
 
 function AnalyticsPage({ tasks, sessions, stats }) {
   const days = getWeekDays().map((day) => {
-    const minutes = sessions.filter((session) => session.type === "focus" && session.createdAt?.slice(0, 10) === day.key).reduce((sum, session) => sum + session.minutes, 0);
+    const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + session.minutes, 0);
     return { ...day, minutes };
   });
   const maxMinutes = Math.max(60, ...days.map((day) => day.minutes));
