@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findLessonConflict, formatDuration, getLessonDuration } from "../src/utils/schedule.js";
+import { findLessonConflict, formatDuration, getLessonDuration, getLessonLayout, getScheduleBounds } from "../src/utils/schedule.js";
 
 const existingLesson = {
   id: "lesson-a",
