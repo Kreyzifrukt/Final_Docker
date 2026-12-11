@@ -1,9 +1,13 @@
+# Описуємо один сервіс, який збирає та запускає сайт StudyFlow.
 services:
   studyflow:
+    # Dockerfile збирає React-застосунок і готує Nginx-контейнер.
     build:
       context: .
       dockerfile: Dockerfile
     container_name: studyflow
+    # Порт 8080 на комп'ютері перенаправляється на порт 80 контейнера.
     ports:
       - "8080:80"
+    # Docker автоматично перезапускає контейнер після збоїв або перезавантаження.
     restart: unless-stopped
