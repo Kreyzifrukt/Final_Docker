@@ -1,0 +1,50 @@
+export const ANNOUNCEMENT_CATEGORIES = [
+  "Навчальні матеріали",
+  "Пошук напарника",
+  "Питання",
+  "Події",
+  "Інше",
+];
+
+export const initialAnnouncements = [
+  {
+    id: "post-1",
+    title: "Шукаю напарника для підготовки з React",
+    description: "Хочу разом розібрати useEffect, маршрутизацію та роботу зі станом. Можемо займатися двічі на тиждень онлайн.",
+    category: "Пошук напарника",
+    subject: "React",
+    authorName: "Студент",
+    contact: "Напишіть у навчальний чат",
+    createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+  },
+  {
+    id: "post-2",
+    title: "Конспект з SQL JOIN",
+    description: "Зібрав короткі приклади INNER JOIN, LEFT JOIN та типових помилок. Може стати в пригоді перед контрольною.",
+    category: "Навчальні матеріали",
+    subject: "Бази даних",
+    authorName: "Марія",
+    contact: "Файл можна попросити в особистих повідомленнях",
+    createdAt: new Date(Date.now() - 8 * 3600000).toISOString(),
+  },
+  {
+    id: "post-3",
+    title: "Потрібна допомога з рекурсією",
+    description: "Не до кінця розумію, як правильно визначати базовий випадок. Буду вдячний за пояснення на простому прикладі.",
+    category: "Питання",
+    subject: "Алгоритми",
+    authorName: "Денис",
+    contact: "Можна відповісти в коментарях до оголошення",
+    createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+  },
+  {
+    id: "post-4",
+    title: "Спільна підготовка до модульної",
+    description: "У суботу плануємо повторити ключові теми та розв'язати кілька типових завдань. Приєднуйтеся.",
+    category: "Події",
+    subject: "Вища математика",
+    authorName: "Анастасія",
+    contact: "Субота, навчальна бібліотека",
+    createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+  },
+];
