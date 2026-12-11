@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlarmClock, BookOpen, CheckCircle2, Pause, Play, RotateCcw } from "lucide-react";\nimport { getLocalDateKey } from "../utils/date.js";
+import { AlarmClock, BookOpen, CheckCircle2, Pause, Play, RotateCcw } from "lucide-react";
+import { getLocalDateKey } from "../utils/date.js";
 
 const MODES = {
   focus: { label: "Фокус", seconds: 25 * 60, hint: "Одна справа. Жодних зайвих вкладок." },
@@ -13,7 +14,7 @@ function formatTime(seconds) {
   return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
 }
 
-export default function FocusTimer({ tasks, sessions, onSessionComplete }) {
+export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGoal }) {
   const [mode, setMode] = useState("focus");
   const [secondsLeft, setSecondsLeft] = useState(MODES.focus.seconds);
   const [running, setRunning] = useState(false);
@@ -22,7 +23,6 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete }) {
   const selectedTask = useMemo(() => tasks.find((task) => task.id === taskId), [tasks, taskId]);
   const duration = MODES[mode].seconds;
   const progress = ((duration - secondsLeft) / duration) * 100;
-  const today = new Date().toDateString();
   const todayFocusMinutes = sessions
     .filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === getLocalDateKey(new Date()))
     .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
@@ -100,8 +100,8 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete }) {
           <span className="eyebrow">СЬОГОДНІ</span>
           <strong>{todayFocusMinutes} хв</strong>
           <p>Час зосередженої роботи</p>
-          <div className="focus-goal-track"><span style={{ width: `${Math.min(100, (todayFocusMinutes / 120) * 100)}%` }} /></div>
-          <small>Ціль: 120 хв на день</small>
+          <div className="focus-goal-track"><span style={{ width: `${Math.min(100, (todayFocusMinutes / Math.max(1, dailyGoal)) * 100)}%` }} /></div>
+          <small>Ціль: {dailyGoal} хв на день</small>
         </section>
 
         <section className="panel session-history">
