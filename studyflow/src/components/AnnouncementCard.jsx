@@ -1,5 +1,6 @@
 import { Bookmark, CalendarClock, Heart, MessageCircle, Pencil, Tag, Trash2 } from "lucide-react";
 
+// Форматує дату публікації для картки оголошення.
 function formatCreatedAt(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Дата невідома";
@@ -11,6 +12,7 @@ function formatCreatedAt(value) {
   }).format(date);
 }
 
+// Відображає коротку картку оголошення та доступні дії з нею.
 export default function AnnouncementCard({
   announcement,
   isSaved,
