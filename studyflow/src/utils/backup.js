@@ -23,7 +23,7 @@ function normalizeProfile(profile) {
   };
 }
 
-/// Перевіряє резервну копію та приводить її до актуальної версії формату.
+// Перевіряє резервну копію та приводить її до актуальної версії формату.
 export function normalizeStudyFlowBackup(input) {
   if (!isRecord(input)) {
     throw new Error("Файл не містить коректної структури навчальних даних.");
