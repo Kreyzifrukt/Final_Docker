@@ -26,7 +26,7 @@ function normalizeComment(comment) {
   };
 }
 
-/// Нормалізує оголошення та додає значення за замовчуванням для нових полів.
+// Нормалізує оголошення та додає значення за замовчуванням для нових полів.
 export function normalizeAnnouncement(announcement) {
   const source = announcement && typeof announcement === "object" ? announcement : {};
   const comments = Array.isArray(source.comments)
@@ -47,7 +47,7 @@ export function normalizeAnnouncement(announcement) {
   };
 }
 
-/// Фільтрує й сортує оголошення без зміни початкового масиву.
+// Фільтрує й сортує оголошення без зміни початкового масиву.
 export function getVisibleAnnouncements(announcements, options = {}) {
   const {
     query = "",
