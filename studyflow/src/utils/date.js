@@ -1,3 +1,4 @@
+// Повертає локальну дату у форматі YYYY-MM-DD.
 export function getTodayString(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -5,11 +6,13 @@ export function getTodayString(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+// Перетворює часову мітку на ключ локальної календарної дати.
 export function getLocalDateKey(timestamp) {
   const date = new Date(timestamp);
   return Number.isNaN(date.getTime()) ? "" : getTodayString(date);
 }
 
+// Форматує дату українською мовою з переданими параметрами.
 export function formatDate(dateString, options = { day: "numeric", month: "long" }) {
   if (!dateString) return "Без терміну";
   const date = new Date(`${dateString}T00:00:00`);
@@ -17,6 +20,7 @@ export function formatDate(dateString, options = { day: "numeric", month: "long"
   return new Intl.DateTimeFormat("uk-UA", options).format(date);
 }
 
+// Повертає зрозумілу назву дати: сьогодні, завтра, учора або календарну дату.
 export function getRelativeDateLabel(dateString) {
   if (!dateString) return "Без терміну";
   const target = new Date(`${dateString}T00:00:00`);
@@ -33,6 +37,7 @@ export function getRelativeDateLabel(dateString) {
   return formatDate(dateString);
 }
 
+// Перевіряє, чи минув термін невиконаного завдання.
 export function isOverdue(task) {
   return Boolean(task.date && !task.completed && task.date < getTodayString());
 }
