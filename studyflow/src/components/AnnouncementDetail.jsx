@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bookmark, CalendarClock, Heart, MessageCircle, Send, Tag, UserRound, X } from "lucide-react";
 
+// Перетворює дату коментаря на короткий формат українською мовою.
 function formatCommentDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Дата невідома";
@@ -12,6 +13,7 @@ function formatCommentDate(value) {
   }).format(date);
 }
 
+// Показує повний текст оголошення, коментарі та форму відповіді.
 export default function AnnouncementDetail({
   announcement,
   isSaved,
@@ -28,6 +30,7 @@ export default function AnnouncementDetail({
 
   useEffect(() => {
     if (!announcement) return undefined;
+    // Закриває вікно деталей оголошення після натискання Escape.
     function handleKeyDown(event) {
       if (event.key === "Escape") onClose();
     }
@@ -39,6 +42,7 @@ export default function AnnouncementDetail({
 
   const comments = Array.isArray(announcement.comments) ? announcement.comments : [];
 
+  // Перевіряє текст коментаря, надсилає його та очищує поле введення.
   function submitComment(event) {
     event.preventDefault();
     const text = comment.trim();
