@@ -4,11 +4,13 @@ import LessonCard from "./LessonCard.jsx";
 import { getCurrentWeekDay, WEEK_DAYS } from "../data/initialLessons.js";
 import { getLessonLayout, getScheduleBounds } from "../utils/schedule.js";
 
+// Форматує кількість хвилин від початку доби як час HH:00.
 function formatHour(minutes) {
   const hours = Math.floor(minutes / 60);
   return `${String(hours).padStart(2, "0")}:00`;
 }
 
+// Відображає тижневу сітку або детальний розклад вибраного дня.
 export default function LessonsPage({ lessons, onCreate, onEdit, onDelete }) {
   const [selectedDay, setSelectedDay] = useState(getCurrentWeekDay());
   const [viewMode, setViewMode] = useState("week");
