@@ -1,5 +1,6 @@
 // Обчислює тривалість заняття в хвилинах за часом початку та завершення.
 export function getLessonDuration(startTime, endTime) {
+  // Перетворює час HH:MM на кількість хвилин від початку доби.
   const toMinutes = (value) => {
     const [hours, minutes] = value.split(":").map(Number);
     return hours * 60 + minutes;
