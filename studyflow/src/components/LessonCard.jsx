@@ -1,6 +1,7 @@
 import { Clock3, MapPin, Pencil, UserRound } from "lucide-react";
 import { formatDuration, getLessonDuration } from "../utils/schedule.js";
 
+// Відображає заняття з часом, викладачем, аудиторією та кнопками керування.
 export default function LessonCard({ lesson, onEdit, onDelete }) {
   const duration = getLessonDuration(lesson.startTime, lesson.endTime);
 

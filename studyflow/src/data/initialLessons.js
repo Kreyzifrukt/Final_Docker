@@ -10,6 +10,7 @@ export const WEEK_DAYS = [
   { id: 7, name: "Неділя", shortName: "Нд" },
 ];
 
+// Повертає номер поточного дня тижня відповідно до порядку в розкладі.
 export function getCurrentWeekDay(date = new Date()) {
   return ((date.getDay() + 6) % 7) + 1;
 }

@@ -1,6 +1,7 @@
 import { CalendarDays, Check, Clock3, Pencil, Trash2 } from "lucide-react";
 import { getRelativeDateLabel, isOverdue } from "../utils/date.js";
 
+// Відображає завдання, його термін, пріоритет і доступні дії.
 export default function TaskCard({ task, onToggle, onEdit, onDelete }) {
   const overdue = isOverdue(task);
 

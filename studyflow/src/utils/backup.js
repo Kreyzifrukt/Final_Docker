@@ -5,10 +5,12 @@ export const DEFAULT_PROFILE = {
   group: "",
 };
 
+// Перевіряє, що значення є звичайним об'єктом, а не масивом чи null.
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// Перевіряє поля профілю та підставляє безпечні значення за замовчуванням.
 function normalizeProfile(profile) {
   const source = isRecord(profile) ? profile : {};
   const displayName = typeof source.displayName === "string"
@@ -21,11 +23,7 @@ function normalizeProfile(profile) {
   };
 }
 
-/**
- * Validates the required parts of a backup and upgrades it to the current
- * client-side format. Null optional collections mean "leave current data
- * untouched" when importing a legacy backup that did not include them.
- */
+// Перевіряє резервну копію та приводить її до актуальної версії формату.
 export function normalizeStudyFlowBackup(input) {
   if (!isRecord(input)) {
     throw new Error("Файл не містить коректної структури навчальних даних.");

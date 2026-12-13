@@ -1,5 +1,6 @@
-// Час у форматі HH:MM можна безпечно порівнювати як рядок.
+// Обчислює тривалість заняття в хвилинах за часом початку та завершення.
 export function getLessonDuration(startTime, endTime) {
+  // Перетворює час HH:MM на кількість хвилин від початку доби.
   const toMinutes = (value) => {
     const [hours, minutes] = value.split(":").map(Number);
     return hours * 60 + minutes;
@@ -8,6 +9,7 @@ export function getLessonDuration(startTime, endTime) {
   return Math.max(0, toMinutes(endTime) - toMinutes(startTime));
 }
 
+// Шукає заняття того самого дня, час якого перетинається з новим заняттям.
 export function findLessonConflict(lessons, candidate) {
   return lessons.find((lesson) => {
     if (lesson.id === candidate.id || lesson.dayOfWeek !== candidate.dayOfWeek) {
@@ -18,6 +20,7 @@ export function findLessonConflict(lessons, candidate) {
   }) ?? null;
 }
 
+// Перетворює кількість хвилин на короткий текстовий формат.
 export function formatDuration(minutes) {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
@@ -28,6 +31,7 @@ export function formatDuration(minutes) {
 }
 
 
+// Перевіряє час у форматі HH:MM і повертає його у хвилинах від початку доби.
 function parseLessonTime(value) {
   if (typeof value !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     return null;
@@ -37,6 +41,7 @@ function parseLessonTime(value) {
   return hours * 60 + minutes;
 }
 
+// Визначає часові межі тижневої сітки з урахуванням усіх занять.
 export function getScheduleBounds(lessons = []) {
   const validTimes = (Array.isArray(lessons) ? lessons : []).flatMap((lesson) => {
     const start = parseLessonTime(lesson?.startTime);
@@ -63,6 +68,7 @@ export function getScheduleBounds(lessons = []) {
   };
 }
 
+// Обчислює вертикальне положення та висоту заняття у відсотках сітки.
 export function getLessonLayout(lesson, bounds) {
   const start = parseLessonTime(lesson?.startTime);
   const end = parseLessonTime(lesson?.endTime);

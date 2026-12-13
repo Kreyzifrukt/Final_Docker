@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { WEEK_DAYS } from "../data/initialLessons.js";
 
+// Повертає початкові значення для нової пари в розкладі.
 const emptyLesson = () => ({
   subject: "",
   teacher: "",
@@ -12,6 +13,7 @@ const emptyLesson = () => ({
   note: "",
 });
 
+// Керує формою додавання та редагування заняття.
 export default function LessonEditor({ open, lesson, onClose, onSave }) {
   const [form, setForm] = useState(emptyLesson);
   const [error, setError] = useState("");
@@ -32,10 +34,12 @@ export default function LessonEditor({ open, lesson, onClose, onSave }) {
 
   if (!open) return null;
 
+  // Оновлює вибране поле форми заняття.
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Перевіряє введені дані й передає заняття для збереження.
   function handleSubmit(event) {
     event.preventDefault();
 

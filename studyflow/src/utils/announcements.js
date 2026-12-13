@@ -1,14 +1,17 @@
 const EMPTY_COMMENTS = [];
 
+// Повертає рядок або порожнє значення, якщо отримано інший тип даних.
 function safeText(value) {
   return typeof value === "string" ? value : "";
 }
 
+// Перетворює дату на часову мітку; некоректні значення замінює нулем.
 function safeTimestamp(value) {
   const timestamp = value ? Date.parse(value) : 0;
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
+// Перевіряє коментар і приводить його поля до очікуваного формату.
 function normalizeComment(comment) {
   if (!comment || typeof comment !== "object") return null;
 
@@ -23,10 +26,7 @@ function normalizeComment(comment) {
   };
 }
 
-/**
- * Returns a safe copy of an announcement, including defaults introduced
- * after StudyFlow's first local-storage and backup formats.
- */
+// Нормалізує оголошення та додає значення за замовчуванням для нових полів.
 export function normalizeAnnouncement(announcement) {
   const source = announcement && typeof announcement === "object" ? announcement : {};
   const comments = Array.isArray(source.comments)
@@ -47,11 +47,7 @@ export function normalizeAnnouncement(announcement) {
   };
 }
 
-/**
- * Filters and sorts local board records without mutating the original array.
- * Ownership is determined only by the explicit isOwner flag, never by a
- * display name supplied by the current profile.
- */
+// Фільтрує й сортує оголошення без зміни початкового масиву.
 export function getVisibleAnnouncements(announcements, options = {}) {
   const {
     query = "",
@@ -92,6 +88,7 @@ export function getVisibleAnnouncements(announcements, options = {}) {
   });
 }
 
+// Створює копію оголошення зі зміненим станом вподобання.
 export function toggleAnnouncementLike(announcement) {
   const normalized = normalizeAnnouncement(announcement);
   return {
@@ -100,6 +97,7 @@ export function toggleAnnouncementLike(announcement) {
   };
 }
 
+// Додає коректний коментар до копії оголошення.
 export function appendAnnouncementComment(announcement, comment) {
   const normalized = normalizeAnnouncement(announcement);
   const nextComment = normalizeComment(comment);
