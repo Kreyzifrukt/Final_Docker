@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-/* Базові стилі */
+/* Базові стилі та змінні кольорів */
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #20243a;
@@ -50,7 +50,7 @@ button:disabled {
   min-height: 100vh;
 }
 
-/* Навігація та бічна панель */
+/* Бічна панель і навігація */
 .sidebar {
   width: 252px;
   position: fixed;
@@ -192,7 +192,6 @@ button:disabled {
   font: 600 10px 'DM Sans', sans-serif;
 }
 
-/* Таймер і фокус-сесії */
 .goal-track, .progress-track, .focus-goal-track, .visual-track {
   height: 6px;
   border-radius: 20px;
@@ -208,7 +207,6 @@ button:disabled {
   transition: width .3s ease;
 }
 
-/* Навігація та бічна панель */
 .sidebar-goal p {
   color: #999bad;
   font-size: 9px;
@@ -257,6 +255,7 @@ button:disabled {
   box-shadow: 0 0 0 3px #e9f8f1;
 }
 
+/* Основна область застосунку */
 .main-content {
   margin-left: 252px;
   min-height: 100vh;
@@ -320,7 +319,6 @@ button:disabled {
   justify-content: space-between;
 }
 
-/* Базові стилі */
 .notice-bar button {
   border: 0;
   background: transparent;
@@ -376,7 +374,6 @@ button:disabled {
   margin: 0 0 19px;
 }
 
-/* Базові стилі */
 .button {
   display: inline-flex;
   justify-content: center;
@@ -437,7 +434,6 @@ button:disabled {
   background: #fff0f0;
 }
 
-/* Головна сторінка та огляд */
 .welcome-visual {
   position: absolute;
   right: 7%;
@@ -525,7 +521,6 @@ button:disabled {
   margin: 5px 0 0;
 }
 
-/* Базові стилі */
 .text-button {
   display: inline-flex;
   align-items: center;
@@ -541,7 +536,6 @@ button:disabled {
   color: #5145bd;
 }
 
-/* Головна сторінка та огляд */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -675,7 +669,6 @@ button:disabled {
   color: #d66b6b;
 }
 
-/* Завдання */
 .task-check {
   width: 19px;
   height: 19px;
@@ -756,7 +749,6 @@ button:disabled {
   font-size: 7px;
 }
 
-/* Розклад занять */
 .week-strip {
   margin-top: 15px;
   padding: 17px 21px;
@@ -820,7 +812,6 @@ button:disabled {
   font-size: 7px;
 }
 
-/* Головна сторінка та огляд */
 .page-intro {
   margin: 9px 0 25px;
   display: flex;
@@ -842,7 +833,6 @@ button:disabled {
   line-height: 1.6;
 }
 
-/* Завдання */
 .tasks-toolbar {
   display: flex;
   justify-content: space-between;
@@ -898,7 +888,6 @@ button:disabled {
   width: 245px;
 }
 
-/* Базові стилі */
 .search-box input {
   width: 100%;
   min-width: 0;
@@ -935,7 +924,7 @@ button:disabled {
   font-size: 9px;
 }
 
-/* Завдання */
+/* Список і картки завдань */
 .task-item {
   min-height: 73px;
   display: flex;
@@ -1027,7 +1016,6 @@ button:disabled {
   gap: 2px;
 }
 
-/* Базові стилі */
 .icon-button {
   width: 32px;
   height: 32px;
@@ -1083,7 +1071,6 @@ button:disabled {
   margin: 6px 0 13px;
 }
 
-/* Розклад занять */
 .schedule-list {
   display: grid;
   gap: 12px;
@@ -1175,7 +1162,7 @@ button:disabled {
   color: #66bd96;
 }
 
-/* Аналітика */
+/* Аналітика навчання */
 .analytics-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1342,7 +1329,6 @@ button:disabled {
   margin: 5px 0 0;
 }
 
-/* Базові стилі */
 .goal-input {
   display: flex;
   align-items: center;
@@ -1365,7 +1351,6 @@ button:disabled {
   background: #fff0f0;
 }
 
-/* Налаштування та профіль */
 .privacy-note {
   display: flex;
   align-items: flex-start;
@@ -1657,7 +1642,6 @@ button:disabled {
   margin: 6px 0 0;
 }
 
-/* Завдання */
 .task-form {
   display: grid;
   gap: 13px;
@@ -1706,6 +1690,7 @@ button:disabled {
   margin: 0;
 }
 
+/* Адаптивність для різних розмірів екрана */
 @media (max-width: 1120px) {
 
   .sidebar {
@@ -2079,9 +2064,6 @@ button:disabled {
 
 }
 
-/* Навчальний розклад */
-
-/* Розклад занять */
 .week-summary {
   display: flex;
   align-items: center;
@@ -2330,8 +2312,6 @@ button:disabled {
 }
 
 /* Дошка навчальних оголошень */
-
-/* Дошка оголошень */
 .board-overview {
   display: flex;
   align-items: center;
@@ -2439,7 +2419,7 @@ button:disabled {
   background: #7164df;
 }
 
-/* Оголошення та обговорення */
+/* Картки оголошень та обговорення */
 .announcement-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2566,7 +2546,6 @@ button:disabled {
   gap: 2px;
 }
 
-/* Дошка оголошень */
 .board-empty {
   padding: 38px 15px;
   display: flex;
@@ -2585,9 +2564,6 @@ button:disabled {
   font-size: 9px;
 }
 
-/* Головна: розклад і спільнота */
-
-/* Головна сторінка та огляд */
 .overview-extra-grid {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -2656,7 +2632,6 @@ button:disabled {
   background: #6fc49d;
 }
 
-/* Адаптивність нових модулів */
 @media (max-width: 800px) {
 
   .week-summary {
@@ -2749,7 +2724,6 @@ button:disabled {
 
 }
 
-/* Профіль та інтерактивна локальна дошка */
 .profile {
   width: 100%;
   border: 0;
@@ -2774,7 +2748,6 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Налаштування та профіль */
 .profile-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(180px, 1fr));
@@ -2802,7 +2775,6 @@ button:disabled {
   font-size: 10px;
 }
 
-/* Дошка оголошень */
 .board-overview {
   flex-wrap: wrap;
 }
@@ -2876,7 +2848,6 @@ button:disabled {
   font-size: 9px;
 }
 
-/* Оголошення та обговорення */
 .announcement-card {
   min-height: 270px;
 }
@@ -2906,7 +2877,6 @@ button:disabled {
   border-bottom: 1px solid #f0f1f5;
 }
 
-/* Базові стилі */
 .engagement-button {
   display: inline-flex;
   align-items: center;
@@ -2931,7 +2901,6 @@ button:disabled {
   background: #f3f1ff;
 }
 
-/* Оголошення та обговорення */
 .announcement-engagement + .announcement-footer {
   margin-top: 0;
 }
@@ -3176,8 +3145,6 @@ button:disabled {
   }
 
 }
-
-/* Тижнева сітка занять */
 
 /* Розклад занять */
 .schedule-view-toolbar {
