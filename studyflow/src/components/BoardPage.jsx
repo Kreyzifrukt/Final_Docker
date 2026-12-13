@@ -5,6 +5,7 @@ import AnnouncementDetail from "./AnnouncementDetail.jsx";
 import { ANNOUNCEMENT_CATEGORIES } from "../data/initialAnnouncements.js";
 import { getVisibleAnnouncements } from "../utils/announcements.js";
 
+// Відображає дошку оголошень із пошуком, категоріями, збереженням і обговореннями.
 export default function BoardPage({
   announcements,
   profileName,
