@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { ANNOUNCEMENT_CATEGORIES } from "../data/initialAnnouncements.js";
 
+// Створює початкові значення для порожньої форми оголошення.
 const emptyAnnouncement = () => ({
   title: "",
   description: "",
@@ -10,6 +11,7 @@ const emptyAnnouncement = () => ({
   contact: "",
 });
 
+// Керує формою створення й редагування оголошень.
 export default function AnnouncementEditor({ open, announcement, profileName, profileGroup, onClose, onSave }) {
   const [form, setForm] = useState(emptyAnnouncement);
   const [error, setError] = useState("");
@@ -28,10 +30,12 @@ export default function AnnouncementEditor({ open, announcement, profileName, pr
 
   if (!open) return null;
 
+  // Оновлює одне поле форми, не змінюючи решту введених даних.
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Перевіряє форму та передає підготовлене оголошення батьківському компоненту.
   function handleSubmit(event) {
     event.preventDefault();
     if (!form.title.trim() || !form.description.trim()) {
