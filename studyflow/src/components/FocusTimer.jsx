@@ -8,12 +8,14 @@ const MODES = {
   long: { label: "Довга перерва", seconds: 15 * 60, hint: "Зроби повноцінну перерву перед наступним циклом." },
 };
 
+// Перетворює кількість секунд на рядок у форматі хвилини:секунди.
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
 }
 
+// Керує таймером Pomodoro, пов'язаним завданням і записом завершених сесій.
 export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGoal }) {
   const [mode, setMode] = useState("focus");
   const [secondsLeft, setSecondsLeft] = useState(MODES.focus.seconds);
@@ -51,6 +53,7 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGo
     setSecondsLeft(duration);
   }, [running, secondsLeft, mode, duration, onSessionComplete, selectedTask]);
 
+  // Перемикає режим таймера та встановлює тривалість нового циклу.
   function changeMode(nextMode) {
     setRunning(false);
     setMode(nextMode);
