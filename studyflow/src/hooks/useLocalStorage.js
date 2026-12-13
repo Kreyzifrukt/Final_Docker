@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// Зберігає стан у LocalStorage та безпечно обробляє пошкоджені дані.
+// Зберігає стан у LocalStorage та повертає його разом із функцією оновлення.
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
