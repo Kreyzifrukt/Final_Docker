@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { getTodayString } from "../utils/date.js";
 
+// Створює початкові значення для нової навчальної задачі.
 const emptyTask = () => ({
   title: "",
   subject: "",
@@ -11,6 +12,7 @@ const emptyTask = () => ({
   estimateMinutes: 30,
 });
 
+// Керує формою створення та редагування завдань.
 export default function TaskEditor({ open, task, onClose, onSave }) {
   const [form, setForm] = useState(emptyTask);
   const [error, setError] = useState("");
@@ -30,10 +32,12 @@ export default function TaskEditor({ open, task, onClose, onSave }) {
 
   if (!open) return null;
 
+  // Оновлює одне поле форми завдання.
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Перевіряє форму та передає підготовлене завдання для збереження.
   function handleSubmit(event) {
     event.preventDefault();
     if (!form.title.trim() || !form.subject.trim()) {
