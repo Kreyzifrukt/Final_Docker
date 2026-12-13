@@ -34,6 +34,7 @@ const NAVIGATION = [
 
 const PAGE_TITLES = Object.fromEntries(NAVIGATION.map((item) => [item.id, item.label]));
 
+// Повертає сім останніх календарних днів для відображення статистики за тиждень.
 function getWeekDays() {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
@@ -47,6 +48,7 @@ function getWeekDays() {
   });
 }
 
+// Керує станом StudyFlow, зберігає дані та перемикає основні розділи застосунку.
 function App() {
   const [tasks, setTasks] = useLocalStorage("studyflow-tasks", initialTasks);
   const [sessions, setSessions] = useLocalStorage("studyflow-sessions-v1", []);
@@ -111,6 +113,7 @@ function App() {
       });
   }, [tasks, filter, query, sortBy]);
 
+  // Додає нове завдання або оновлює наявне за його ідентифікатором.
   function saveTask(taskData) {
     setTasks((current) => {
       const exists = current.some((item) => item.id === taskData.id);
@@ -121,6 +124,7 @@ function App() {
     setEditingTask(null);
   }
 
+  // Змінює статус завдання та фіксує час його завершення.
   function toggleTask(taskId) {
     setTasks((current) => current.map((task) => {
       if (task.id !== taskId) return task;
@@ -133,22 +137,26 @@ function App() {
     }));
   }
 
+  // Запитує підтвердження й видаляє вибране завдання.
   function deleteTask(taskId) {
     const task = tasks.find((item) => item.id === taskId);
     if (!task || !window.confirm(`Видалити завдання «${task.title}»?`)) return;
     setTasks((current) => current.filter((item) => item.id !== taskId));
   }
 
+  // Відкриває форму створення або редагування завдання.
   function openEditor(task = null) {
     setEditingTask(task);
     setEditorOpen(true);
   }
 
+  // Відкриває форму створення або редагування заняття.
   function openLessonEditor(lesson = null) {
     setEditingLesson(lesson);
     setLessonEditorOpen(true);
   }
 
+  // Перевіряє перетин у розкладі та зберігає заняття.
   function saveLesson(lessonData) {
     const conflict = findLessonConflict(lessons, lessonData);
     if (conflict) {
@@ -161,17 +169,20 @@ function App() {
     return null;
   }
 
+  // Після підтвердження видаляє заняття з розкладу.
   function deleteLesson(lessonId) {
     const lesson = lessons.find((item) => item.id === lessonId);
     if (!lesson || !window.confirm("Видалити заняття «" + lesson.subject + "» з розкладу?")) return;
     setLessons((current) => current.filter((item) => item.id !== lessonId));
   }
 
+  // Відкриває форму створення або редагування оголошення.
   function openAnnouncementEditor(announcement = null) {
     setEditingAnnouncement(announcement);
     setAnnouncementEditorOpen(true);
   }
 
+  // Додає оголошення до дошки або зберігає його зміни.
   function saveAnnouncement(announcementData) {
     setAnnouncements((current) => current.some((item) => item.id === announcementData.id)
       ? current.map((item) => item.id === announcementData.id ? announcementData : item)
@@ -179,6 +190,7 @@ function App() {
     setEditingAnnouncement(null);
   }
 
+  // Видаляє оголошення та прибирає його зі списку збережених.
   function deleteAnnouncement(announcementId) {
     const post = announcements.find((item) => item.id === announcementId);
     if (!post || !window.confirm("Видалити оголошення «" + post.title + "»?")) return;
@@ -186,18 +198,21 @@ function App() {
     setSavedAnnouncementIds((current) => current.filter((id) => id !== announcementId));
   }
 
+  // Перемикає вподобання для оголошення з указаним ідентифікатором.
   function toggleAnnouncementLikeById(announcementId) {
     setAnnouncements((current) => current.map((item) => (
       item.id === announcementId ? toggleAnnouncementLike(item) : item
     )));
   }
 
+  // Додає оголошення до збережених або прибирає його звідти.
   function toggleAnnouncementSaved(announcementId) {
     setSavedAnnouncementIds((current) => current.includes(announcementId)
       ? current.filter((id) => id !== announcementId)
       : [...current, announcementId]);
   }
 
+  // Створює коментар від імені поточного профілю та додає його до оголошення.
   function addAnnouncementComment(announcementId, text) {
     const comment = {
       id: crypto.randomUUID(),
@@ -210,10 +225,12 @@ function App() {
     )));
   }
 
+  // Додає завершену фокус-сесію до історії та обмежує її розмір.
   const completeFocusSession = useCallback((session) => {
     setSessions((current) => [session, ...current].slice(0, 500));
   }, [setSessions]);
 
+  // Формує JSON-файл із поточними даними для резервного копіювання.
   function exportBackup() {
     const backup = {
       application: "StudyFlow",
@@ -237,6 +254,7 @@ function App() {
     setNotice("Резервну копію сформовано та завантажено.");
   }
 
+  // Перевіряє JSON-файл і відновлює з нього дані після підтвердження.
   async function importBackup(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -258,6 +276,7 @@ function App() {
     }
   }
 
+  // Повертає початкові демонстраційні дані після підтвердження користувача.
   function resetData() {
     if (!window.confirm("Відновити демонстраційні дані? Поточний список завдань буде замінено.")) return;
     setTasks(initialTasks);
@@ -335,6 +354,7 @@ function App() {
   );
 }
 
+// Відображає короткий огляд завдань, розкладу та навчальної активності.
 function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFocusMinutes, dailyGoal, onNavigate, onAdd, onToggle }) {
   const activeTasks = tasks.filter((task) => !task.completed).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).slice(0, 4);
   const overdue = tasks.filter(isOverdue).length;
@@ -413,10 +433,12 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
   );
 }
 
+// Показує окремий числовий показник на панелі статистики.
 function StatCard({ icon: Icon, tone, label, value, note }) {
   return <article className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-copy"><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>;
 }
 
+// Відображає список завдань із пошуком, фільтрами та діями користувача.
 function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, onAdd, onToggle, onEdit, onDelete }) {
   const filters = ["Усі", "Активні", "Виконані", "Прострочені"];
   return (
@@ -437,10 +459,12 @@ function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, on
   );
 }
 
+// Поєднує таймер Pomodoro з історією завершених фокус-сесій.
 function FocusPage({ tasks, sessions, onComplete, dailyGoal }) {
   return <div className="page-container"><PageIntro eyebrow="КЕРОВАНА УВАГА" title="Режим фокусу" description="Працюй короткими інтервалами, відпочивай за планом і накопичуй історію навчання." /><FocusTimer tasks={tasks} sessions={sessions} onSessionComplete={onComplete} dailyGoal={dailyGoal} /></div>;
 }
 
+// Групує завдання за термінами виконання та показує прострочені.
 function DeadlinesPage({ tasks, onNavigate }) {
   const sorted = [...tasks].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   const grouped = sorted.reduce((result, task) => {
@@ -462,6 +486,7 @@ function DeadlinesPage({ tasks, onNavigate }) {
   );
 }
 
+// Підсумовує виконання завдань і витрачений на навчання час.
 function AnalyticsPage({ tasks, sessions, stats }) {
   const days = getWeekDays().map((day) => {
     const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
@@ -496,6 +521,7 @@ function AnalyticsPage({ tasks, sessions, stats }) {
   );
 }
 
+// Надає налаштування профілю, денної цілі та резервних копій.
 function SettingsPage({ profile, onProfileChange, dailyGoal, onGoalChange, onExport, onImport, onReset }) {
   return (
     <div className="page-container">
@@ -533,10 +559,12 @@ function SettingsPage({ profile, onProfileChange, dailyGoal, onGoalChange, onExp
   );
 }
 
+// Відображає заголовок сторінки, короткий опис і додаткову дію.
 function PageIntro({ eyebrow, title, description, action }) {
   return <div className="page-intro"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>;
 }
 
+// Показує зрозуміле повідомлення, коли для розділу немає даних.
 function EmptyState({ title, description, action, onAction }) {
   return <div className="empty-state"><div className="empty-icon"><BookOpen size={22} /></div><strong>{title}</strong><p>{description}</p>{action && <button className="button button-outline" onClick={onAction}>{action}</button>}</div>;
 }
