@@ -508,7 +508,7 @@ function AnalyticsPage({ tasks, sessions, stats }) {
 
   const taskSubjects = new Map(tasks.map((task) => [task.id, task.subject]));
   const focusBySubject = focusSessions.reduce((result, session) => {
-    const subject = taskSubjects.get(session.taskId) || "Самостійне навчання";
+    const subject = taskSubjects.get(session.taskId) || session.taskSubject || "Самостійне навчання";
     result[subject] = (result[subject] || 0) + (Number(session.minutes) || 0);
     return result;
   }, {});
