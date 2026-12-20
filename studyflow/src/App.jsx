@@ -13,7 +13,7 @@ import BoardPage from "./components/BoardPage.jsx";
 import LessonEditor from "./components/LessonEditor.jsx";
 import AnnouncementEditor from "./components/AnnouncementEditor.jsx";
 import { initialTasks } from "./data/initialTasks.js";
-import { initialLessons, WEEK_DAYS, getCurrentWeekDay } from "./data/initialLessons.js";
+import { initialLessons, getCurrentWeekDay } from "./data/initialLessons.js";
 import { initialAnnouncements } from "./data/initialAnnouncements.js";
 import { findLessonConflict } from "./utils/schedule.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
@@ -235,7 +235,7 @@ function App() {
   }
 
   function resetData() {
-    if (!window.confirm("Відновити демонстраційні дані? Поточний список завдань буде замінено.")) return;
+    if (!window.confirm("Відновити демонстраційні завдання, розклад, оголошення, очистити історію фокусу та повернути денну ціль до 120 хв?")) return;
     setTasks(initialTasks);
     setSessions([]);
     setLessons(initialLessons);
@@ -344,7 +344,14 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
   const weekDays = getWeekDays();
   const weekKeys = new Set(weekDays.map((day) => day.key));
   const weekSessions = sessions.filter((session) => session.type === "focus" && weekKeys.has(getLocalDateKey(session.createdAt)));
-  const weekMinutes = weekSessions.reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
+  const weekDayMinutes = weekDays.map((day) => ({
+    ...day,
+    minutes: weekSessions
+      .filter((session) => getLocalDateKey(session.createdAt) === day.key)
+      .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0),
+  }));
+  const maxDayMinutes = Math.max(60, ...weekDayMinutes.map((day) => day.minutes));
+  const weekMinutes = weekDayMinutes.reduce((sum, day) => sum + day.minutes, 0);
 
   return (
     <div className="page-container">
@@ -399,10 +406,9 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
 
       <section className="week-strip">
         <div className="week-strip-copy"><span className="eyebrow">АКТИВНІСТЬ ЗА 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>{weekSessions.length} завершених фокус-сесій за останній тиждень</small></div>
-        <div className="week-strip-right"><div className="mini-bars">{weekDays.map((day) => {
-          const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
-          return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${minutes ? Math.max(5, Math.min(100, minutes / Math.max(60, ...weekDays.map((item) => sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === item.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0))) * 100) : 0}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
-        })}</div></div>
+        <div className="week-strip-right"><div className="mini-bars">{weekDayMinutes.map((day) => (
+          <div key={day.key} title={`${day.label}: ${day.minutes} хв`}><i style={{ height: `${day.minutes ? Math.max(5, day.minutes / maxDayMinutes * 100) : 0}%` }} /><span>{day.label.slice(0, 2)}</span></div>
+        ))}</div></div>
       </section>
 
       <div className="overview-extra-grid">
