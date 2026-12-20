@@ -13,7 +13,7 @@ import BoardPage from "./components/BoardPage.jsx";
 import LessonEditor from "./components/LessonEditor.jsx";
 import AnnouncementEditor from "./components/AnnouncementEditor.jsx";
 import { initialTasks } from "./data/initialTasks.js";
-import { initialLessons, WEEK_DAYS } from "./data/initialLessons.js";
+import { initialLessons, WEEK_DAYS, getCurrentWeekDay } from "./data/initialLessons.js";
 import { initialAnnouncements } from "./data/initialAnnouncements.js";
 import { findLessonConflict } from "./utils/schedule.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
@@ -240,7 +240,8 @@ function App() {
     setSessions([]);
     setLessons(initialLessons);
     setAnnouncements(initialAnnouncements);
-    setNotice("Демонстраційні дані відновлено.");
+    setDailyGoal(120);
+    setNotice("Демонстраційні дані та денну ціль відновлено.");
   }
 
   return (
@@ -310,47 +311,76 @@ function App() {
 }
 
 function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFocusMinutes, dailyGoal, onNavigate, onAdd, onToggle }) {
-  const activeTasks = tasks.filter((task) => !task.completed).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).slice(0, 4);
-  const overdue = tasks.filter(isOverdue).length;
-  const weekKeys = new Set(getWeekDays().map((day) => day.key));
-  const weekMinutes = sessions
-    .filter((session) => session.type === "focus" && weekKeys.has(getLocalDateKey(session.createdAt)))
-    .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
+  const now = new Date();
+  const currentDay = getCurrentWeekDay(now);
+  const currentTime = now.toTimeString().slice(0, 5);
+  const dateLabel = new Intl.DateTimeFormat("uk-UA", { weekday: "long", day: "numeric", month: "long" }).format(now);
+
+  const activeTasks = tasks
+    .filter((task) => !task.completed)
+    .sort((a, b) => {
+      const overdueRank = Number(isOverdue(b)) - Number(isOverdue(a));
+      return overdueRank || (a.date || "9999-99-99").localeCompare(b.date || "9999-99-99");
+    })
+    .slice(0, 4);
+
+  const overdueTasks = tasks.filter(isOverdue).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const upcomingDeadlines = tasks
+    .filter((task) => !task.completed)
+    .sort((a, b) => (a.date || "9999-99-99").localeCompare(b.date || "9999-99-99"))
+    .slice(0, 3);
+
+  const todayLessons = lessons
+    .filter((lesson) => lesson.dayOfWeek === currentDay)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  const nextLesson = todayLessons.find((lesson) => lesson.endTime > currentTime);
+  const getLessonState = (lesson) => {
+    if (lesson.startTime <= currentTime && lesson.endTime > currentTime) return "Триває";
+    if (lesson.endTime <= currentTime) return "Завершено";
+    return "Далі";
+  };
+
+  const weekDays = getWeekDays();
+  const weekKeys = new Set(weekDays.map((day) => day.key));
+  const weekSessions = sessions.filter((session) => session.type === "focus" && weekKeys.has(getLocalDateKey(session.createdAt)));
+  const weekMinutes = weekSessions.reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
   return (
     <div className="page-container">
       <section className="welcome-banner">
         <div className="welcome-content">
-          <div className="welcome-kicker"><Zap size={14} /> ТВОЯ СИСТЕМА НАВЧАННЯ</div>
-          <h1>Працюй з фокусом.<br /><span>Бач свій прогрес.</span></h1>
-          <p>Плануй навчання, розподіляй час і перетворюй великі цілі на послідовні кроки.</p>
+          <div className="welcome-kicker"><Zap size={14} /> ТВОЄ НАВЧАННЯ ПІД КОНТРОЛЕМ</div>
+          <h1>Плануй день.<br /><span>Рухайся до мети.</span></h1>
+          <p>{dateLabel}. Переглянь завдання, заняття та свій навчальний прогрес в одному місці.</p>
           <button className="button button-light" onClick={onAdd}><Plus size={16} /> Створити завдання</button>
         </div>
         <div className="welcome-visual" aria-hidden="true">
           <div className="visual-ring ring-one" /><div className="visual-ring ring-two" />
-          <div className="visual-stat"><span>ЗАВЕРШЕНО</span><strong>{stats.percent}%</strong><div className="visual-track"><i style={{ width: `${stats.percent}%` }} /></div><small>{stats.completed} із {stats.total} завдань</small></div>
+          <div className="visual-stat"><span>ВИКОНАНО ЗАВДАНЬ</span><strong>{stats.percent}%</strong><div className="visual-track"><i style={{ width: `${stats.percent}%` }} /></div><small>{stats.completed} із {stats.total} завдань</small></div>
           <div className="visual-spark">✦</div>
         </div>
       </section>
 
-      <div className="section-heading"><div><span className="eyebrow">ПОКАЗНИКИ</span><h2>Навчання в цифрах</h2></div><button className="text-button" onClick={() => onNavigate("analytics")}>Відкрити аналітику <ArrowRight size={15} /></button></div>
+      <div className="section-heading"><div><span className="eyebrow">ТВОЯ СТАТИСТИКА</span><h2>Навчання в цифрах</h2></div><button className="text-button" onClick={() => onNavigate("analytics")}>Відкрити аналітику <ArrowRight size={15} /></button></div>
       <section className="stats-grid">
         <StatCard icon={ListChecks} tone="purple" label="Усього завдань" value={stats.total} note="У твоєму плані" />
         <StatCard icon={CheckCircle2} tone="green" label="Виконано" value={stats.completed} note={`${stats.percent}% від усіх`} />
-        <StatCard icon={Clock3} tone="orange" label="Залишилося" value={stats.remaining} note="Поточні завдання" />
+        <StatCard icon={Clock3} tone="orange" label="Залишилося" value={stats.remaining} note="Потребують уваги" />
         <StatCard icon={Flame} tone="blue" label="Час фокусу" value={stats.focusHours ? `${stats.focusHours}г ${stats.focusRemainder}хв` : `${stats.focusRemainder} хв`} note="Усього зафіксовано" />
       </section>
 
       <div className="content-grid">
         <section className="panel task-panel">
-          <div className="panel-heading"><div><span className="eyebrow">НА ЧЕРЗІ</span><h2>Найближчі завдання</h2></div><button className="text-button" onClick={() => onNavigate("tasks")}>Усі завдання <ArrowRight size={14} /></button></div>
+          <div className="panel-heading"><div><span className="eyebrow">ФОКУС ДНЯ</span><h2>Завдання в роботі</h2></div><button className="text-button" onClick={() => onNavigate("tasks")}>Усі завдання <ArrowRight size={14} /></button></div>
           {activeTasks.length ? <div className="dashboard-task-list">
             {activeTasks.map((task) => <div className="compact-task" key={task.id}>
-              <button className={`task-check ${task.completed ? "checked" : ""}`} onClick={() => onToggle(task.id)} aria-label="Позначити виконаним">{task.completed && <Check size={13} />}</button>
-              <div><strong>{task.title}</strong><span>{task.subject}</span></div>
+              <button className="task-check" onClick={() => onToggle(task.id)} aria-label={`Позначити «${task.title}» виконаним`} />
+              <div><strong>{task.title}</strong><span>{task.subject} · {task.priority.toLowerCase()} пріоритет</span></div>
               <small className={isOverdue(task) ? "due-overdue" : ""}>{getRelativeDateLabel(task.date)}</small>
             </div>)}
-          </div> : <EmptyState title="План поки порожній" description="Додай перше завдання, щоб почати." action="Створити завдання" onAction={onAdd} />}
+          </div> : <EmptyState title="Усі завдання виконано" description="Зараз немає відкритих завдань. Можеш створити нову ціль або переглянути історію." action="Створити завдання" onAction={onAdd} />}
+          {overdueTasks.length > 0 && <p className="overview-inline-warning">{overdueTasks.length} завдань потребують уваги: їхній термін уже минув.</p>}
         </section>
 
         <section className="panel today-panel">
@@ -359,34 +389,50 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
           <div className="progress-track"><span style={{ width: `${Math.min(100, todayFocusMinutes / Math.max(1, dailyGoal) * 100)}%` }} /></div>
           <p>{todayFocusMinutes >= dailyGoal ? "Денну ціль виконано. Збережи цей ритм." : `Ще ${Math.max(0, dailyGoal - todayFocusMinutes)} хв зосередженої роботи до мети.`}</p>
           <button className="button button-outline" onClick={() => onNavigate("focus")}><AlarmClock size={15} /> Запустити таймер</button>
-          <div className="today-extra"><span>{overdue}</span><small>прострочених завдань</small></div>
+          <div className="today-next-lesson">
+            <span className="eyebrow">НАСТУПНА ПАРА</span>
+            {nextLesson ? <><strong>{nextLesson.subject}</strong><small>{nextLesson.startTime}–{nextLesson.endTime} · {getLessonState(nextLesson).toLowerCase()}</small></> : <small>{todayLessons.length ? "Усі заняття на сьогодні завершено." : "Сьогодні занять за розкладом немає."}</small>}
+          </div>
+          <div className="today-extra"><span>{overdueTasks.length}</span><small>прострочено</small></div>
         </section>
       </div>
 
       <section className="week-strip">
-        <div><span className="eyebrow">ОСТАННІ 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>зосередженої роботи</small></div>
-        <div className="week-strip-right"><div className="mini-bars">{getWeekDays().map((day) => {
+        <div className="week-strip-copy"><span className="eyebrow">АКТИВНІСТЬ ЗА 7 ДНІВ</span><strong>{Math.floor(weekMinutes / 60)} год {weekMinutes % 60} хв</strong><small>{weekSessions.length} завершених фокус-сесій за останній тиждень</small></div>
+        <div className="week-strip-right"><div className="mini-bars">{weekDays.map((day) => {
           const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
-          return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${Math.max(5, Math.min(100, minutes / 120 * 100))}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
+          return <div key={day.key} title={`${day.label}: ${minutes} хв`}><i style={{ height: `${minutes ? Math.max(5, Math.min(100, minutes / Math.max(60, ...weekDays.map((item) => sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === item.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0))) * 100) : 0}%` }} /><span>{day.label.slice(0, 2)}</span></div>;
         })}</div></div>
       </section>
 
       <div className="overview-extra-grid">
         <section className="panel overview-agenda">
-          <div className="panel-heading"><div><span className="eyebrow">ТИЖНЕВИЙ ПЛАН</span><h2>Пари у розкладі</h2></div><button className="text-button" onClick={() => onNavigate("schedule")}>Відкрити <ArrowRight size={14} /></button></div>
-          {[...lessons].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime)).slice(0, 3).map((lesson) => <div className="overview-lesson-row" key={lesson.id}><span>{WEEK_DAYS.find((day) => day.id === lesson.dayOfWeek)?.shortName}</span><div><strong>{lesson.subject}</strong><small>{lesson.teacher || "Викладач не вказаний"} · {lesson.room || "Аудиторія не вказана"}</small></div><b>{lesson.startTime}</b></div>)}
-          {!lessons.length && <p className="muted-empty">Додай перші заняття до тижневого розкладу.</p>}
+          <div className="panel-heading"><div><span className="eyebrow">СЬОГОДНІ</span><h2>Розклад занять</h2></div><button className="text-button" onClick={() => onNavigate("schedule")}>Увесь розклад <ArrowRight size={14} /></button></div>
+          {todayLessons.length ? todayLessons.map((lesson) => <div className="overview-lesson-row" key={lesson.id}>
+            <span className="overview-time-pill">{lesson.startTime}</span>
+            <div><strong>{lesson.subject}</strong><small>{lesson.teacher || "Викладач не вказаний"} · {lesson.room || "Аудиторія не вказана"}</small></div>
+            <b className={`overview-lesson-status status-${getLessonState(lesson) === "Триває" ? "live" : getLessonState(lesson) === "Завершено" ? "done" : "next"}`}>{getLessonState(lesson)}</b>
+          </div>) : <p className="overview-empty-copy">На сьогодні занять не заплановано. Переглянь тижневий розклад або додай пару.</p>}
         </section>
+
+        <section className="panel overview-deadlines">
+          <div className="panel-heading"><div><span className="eyebrow">НЕ ПРОГАВ ТЕРМІН</span><h2>Найближчі дедлайни</h2></div><button className="text-button" onClick={() => onNavigate("deadlines")}>Усі дедлайни <ArrowRight size={14} /></button></div>
+          {upcomingDeadlines.length ? upcomingDeadlines.map((task) => <div className="overview-deadline-row" key={task.id}>
+            <span className={`overview-deadline-dot ${isOverdue(task) ? "is-overdue" : ""}`} />
+            <div><strong>{task.title}</strong><small>{task.subject}</small></div>
+            <b className={isOverdue(task) ? "due-overdue" : ""}>{getRelativeDateLabel(task.date)}</b>
+          </div>) : <p className="overview-empty-copy">Немає відкритих завдань. Час запланувати наступний крок.</p>}
+        </section>
+
         <section className="panel overview-board">
-          <div className="panel-heading"><div><span className="eyebrow">НАВЧАЛЬНА СПІЛЬНОТА</span><h2>Нові оголошення</h2></div><button className="text-button" onClick={() => onNavigate("board")}>Відкрити дошку <ArrowRight size={14} /></button></div>
+          <div className="panel-heading"><div><span className="eyebrow">ЛОКАЛЬНА ДОШКА</span><h2>Навчальні оголошення</h2></div><button className="text-button" onClick={() => onNavigate("board")}>Відкрити <ArrowRight size={14} /></button></div>
           {announcements.slice(0, 2).map((post) => <div className="overview-post-row" key={post.id}><span className="post-category-dot" /><div><strong>{post.title}</strong><small>{post.category} · {post.authorName}</small></div></div>)}
-          {!announcements.length && <p className="muted-empty">Поки немає оголошень.</p>}
+          {!announcements.length && <p className="overview-empty-copy">Оголошень поки немає.</p>}
         </section>
       </div>
     </div>
   );
 }
-
 function StatCard({ icon: Icon, tone, label, value, note }) {
   return <article className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-copy"><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>;
 }
@@ -438,15 +484,30 @@ function DeadlinesPage({ tasks, onNavigate }) {
 
 function AnalyticsPage({ tasks, sessions, stats }) {
   const days = getWeekDays().map((day) => {
-    const minutes = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key).reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
+    const minutes = sessions
+      .filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === day.key)
+      .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
     return { ...day, minutes };
   });
   const maxMinutes = Math.max(60, ...days.map((day) => day.minutes));
+  const focusSessions = sessions.filter((session) => session.type === "focus");
+  const weekMinutes = days.reduce((sum, day) => sum + day.minutes, 0);
+  const activeDays = days.filter((day) => day.minutes > 0).length;
+
   const subjects = [...new Set(tasks.map((task) => task.subject))].map((subject) => {
     const subset = tasks.filter((task) => task.subject === subject);
     const completed = subset.filter((task) => task.completed).length;
     return { subject, total: subset.length, completed, percent: Math.round(completed / subset.length * 100) };
   }).sort((a, b) => b.total - a.total);
+
+  const taskSubjects = new Map(tasks.map((task) => [task.id, task.subject]));
+  const focusBySubject = focusSessions.reduce((result, session) => {
+    const subject = taskSubjects.get(session.taskId) || "Самостійне навчання";
+    result[subject] = (result[subject] || 0) + (Number(session.minutes) || 0);
+    return result;
+  }, {});
+  const focusSubjects = Object.entries(focusBySubject).sort((a, b) => b[1] - a[1]);
+  const maxSubjectMinutes = Math.max(1, ...focusSubjects.map(([, minutes]) => minutes));
 
   return (
     <div className="page-container">
@@ -455,21 +516,30 @@ function AnalyticsPage({ tasks, sessions, stats }) {
         <div className="panel analytics-total"><span className="eyebrow">ЗАГАЛЬНИЙ ПРОГРЕС</span><div className="analytics-number">{stats.percent}<small>%</small></div><div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div><p>{stats.completed} із {stats.total} завдань виконано</p></div>
         <div className="panel analytics-total"><span className="eyebrow">ПРОСТРОЧЕНІ</span><div className="analytics-number danger-number">{stats.overdue}</div><p>Завдання, термін яких минув, але вони ще не виконані.</p></div>
         <div className="panel analytics-total"><span className="eyebrow">ЧАС НАВЧАННЯ</span><div className="analytics-number">{stats.focusHours}<small>г</small> {stats.focusRemainder}<small>хв</small></div><p>Загальна тривалість завершених фокус-сесій.</p></div>
+        <div className="panel analytics-total"><span className="eyebrow">ФОКУС-СЕСІЇ</span><div className="analytics-number">{focusSessions.length}</div><p>Скільки разів ти завершив таймер фокусу.</p></div>
       </section>
 
       <section className="panel chart-panel">
         <div className="panel-heading"><div><span className="eyebrow">АКТИВНІСТЬ</span><h2>Фокус за останні 7 днів</h2></div><span className="chart-unit">ХВИЛИНИ</span></div>
-        <div className="bar-chart">{days.map((day) => <div className="bar-column" key={day.key}><strong>{day.minutes || ""}</strong><div className="bar-track"><i style={{ height: `${day.minutes / maxMinutes * 100}%` }} /></div><span>{day.label}</span><small>{day.dateLabel}</small></div>)}</div>
+        {weekMinutes === 0 && <div className="chart-empty-note">Поки немає завершених фокус-сесій за цей період. Запусти таймер, і реальна активність з’явиться тут.</div>}
+        <div className="bar-chart" aria-label="Графік хвилин фокусу за останні сім днів">{days.map((day) => <div className="bar-column" key={day.key}><strong>{day.minutes || "—"}</strong><div className="bar-track"><i style={{ height: `${day.minutes ? Math.max(3, day.minutes / maxMinutes * 100) : 0}%` }} /></div><span>{day.label}</span><small>{day.dateLabel}</small></div>)}</div>
       </section>
 
-      <section className="panel subjects-panel">
-        <div className="panel-heading"><div><span className="eyebrow">РОЗПОДІЛ ЗА НАПРЯМАМИ</span><h2>Предмети та завершення</h2></div></div>
-        {subjects.length ? subjects.map((item) => <div className="subject-progress-row" key={item.subject}><div className="subject-row-top"><strong>{item.subject}</strong><span>{item.completed}/{item.total} · {item.percent}%</span></div><div className="progress-track"><span style={{ width: `${item.percent}%` }} /></div></div>) : <p className="muted-empty">Створи завдання, щоб зібрати статистику за предметами.</p>}
-      </section>
+      <div className="analytics-detail-grid">
+        <section className="panel subjects-panel">
+          <div className="panel-heading"><div><span className="eyebrow">РОЗПОДІЛ ЗА НАПРЯМАМИ</span><h2>Предмети та завершення</h2></div></div>
+          {subjects.length ? subjects.map((item) => <div className="subject-progress-row" key={item.subject}><div className="subject-row-top"><strong>{item.subject}</strong><span>{item.completed}/{item.total} · {item.percent}%</span></div><div className="progress-track"><span style={{ width: `${item.percent}%` }} /></div></div>) : <p className="muted-empty">Створи завдання, щоб зібрати статистику за предметами.</p>}
+        </section>
+
+        <section className="panel subjects-panel">
+          <div className="panel-heading"><div><span className="eyebrow">РОЗПОДІЛ ЧАСУ</span><h2>Фокус за предметами</h2></div></div>
+          {focusSubjects.length ? focusSubjects.map(([subject, minutes]) => <div className="subject-progress-row" key={subject}><div className="subject-row-top"><strong>{subject}</strong><span>{Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} год ` : ""}${minutes % 60} хв</span></div><div className="progress-track"><span style={{ width: `${minutes / maxSubjectMinutes * 100}%` }} /></div></div>) : <p className="muted-empty">Після завершення фокус-сесій тут з’явиться розподіл часу за предметами.</p>}
+        </section>
+      </div>
+      <p className="analytics-footnote">За останні 7 днів: {weekMinutes} хв фокусу, {activeDays} {activeDays === 1 ? "активний день" : "активних днів"}. Враховуються лише завершені сесії таймера.</p>
     </div>
   );
 }
-
 function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) {
   return (
     <div className="page-container">
