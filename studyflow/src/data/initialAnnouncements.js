@@ -15,7 +15,8 @@ export const initialAnnouncements = [
     subject: "React",
     authorName: "Студент",
     isOwner: true,
-    contact: "Напишіть у навчальний чат",
+    isDemo: true,
+    contact: "Приклад власного оголошення",
     createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
   },
   {
