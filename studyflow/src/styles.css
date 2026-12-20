@@ -464,3 +464,52 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .announcement-card-top { align-items: flex-start; }
   .announcement-date { white-space: normal; }
 }
+
+
+/* Оновлений огляд: більше корисної інформації без зайвого декору */
+.welcome-banner { min-height: 224px; padding: 28px 34px; }
+.welcome-banner h1 { font-size: clamp(27px, 2.8vw, 35px); }
+.welcome-visual .visual-stat { top: 48px; }
+.today-next-lesson { display: grid; gap: 5px; margin-top: 18px; padding-top: 13px; border-top: 1px solid #eeedf5; }
+.today-next-lesson > strong { font: 700 11px Manrope; }
+.today-next-lesson > small { color: #9699aa; font-size: 8px; line-height: 1.5; }
+.today-panel { padding-bottom: 18px; }
+.overview-inline-warning { margin: 9px 0 0 30px; color: #c77c70; font-size: 8px; line-height: 1.5; }
+.overview-extra-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.overview-extra-grid > .panel { min-width: 0; }
+.overview-lesson-row { min-height: 58px; }
+.overview-lesson-row > .overview-time-pill { width: auto; height: auto; min-width: 48px; flex: 0 0 48px; padding: 7px 5px; border-radius: 7px; color: #7064d6; background: #f1efff; font-size: 8px; text-align: center; }
+.overview-lesson-status { flex: 0 0 auto; padding: 4px 6px; border-radius: 6px; font-size: 7px !important; font-weight: 700; }
+.overview-lesson-status.status-live { color: #338e6d; background: #e8f7ef; }
+.overview-lesson-status.status-next { color: #6c60d7; background: #f0eeff; }
+.overview-lesson-status.status-done { color: #9699a8; background: #f3f4f7; }
+.overview-deadline-row { display: flex; align-items: center; gap: 9px; min-height: 58px; border-top: 1px solid #f0f1f5; }
+.overview-deadline-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #75bd9a; }
+.overview-deadline-dot.is-overdue { background: #df8080; }
+.overview-deadline-row > div { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.overview-deadline-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+.overview-deadline-row small { color: #a0a3b2; font-size: 7px; }
+.overview-deadline-row > b { color: #85899d; font-size: 8px; font-weight: 600; white-space: nowrap; }
+.overview-deadline-row > b.due-overdue { color: #d66b6b; }
+.overview-empty-copy { margin: 8px 0 2px; color: #9699aa; font-size: 9px; line-height: 1.6; }
+.week-strip-copy { min-width: 220px; }
+.analytics-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.analytics-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.analytics-detail-grid .subjects-panel { min-width: 0; }
+.chart-empty-note { margin: 0 0 8px; padding: 9px 11px; border-radius: 8px; color: #7772b6; background: #f5f3ff; font-size: 9px; line-height: 1.55; }
+.analytics-footnote { margin: 12px 2px 0; color: #999bad; font-size: 8px; line-height: 1.5; }
+.board-local-note { margin: -12px 0 14px; padding: 10px 12px; border: 1px solid #e9e6fb; border-radius: 8px; color: #7772b6; background: #f7f6ff; font-size: 9px; line-height: 1.5; }
+
+@media (max-width: 1120px) {
+  .overview-extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .overview-extra-grid, .analytics-detail-grid { grid-template-columns: 1fr; }
+  .today-next-lesson { margin-top: 14px; }
+}
+@media (max-width: 520px) {
+  .analytics-summary { grid-template-columns: 1fr; }
+  .welcome-banner { min-height: 245px; padding: 22px 18px; }
+  .welcome-visual { opacity: .14; }
+}
