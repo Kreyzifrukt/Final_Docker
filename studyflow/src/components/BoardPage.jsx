@@ -24,7 +24,9 @@ export default function BoardPage({ announcements, onCreate, onEdit, onDelete })
         <button className="button button-primary" onClick={onCreate}><Plus size={16} /> Створити оголошення</button>
       </div>
 
-      <p className="board-local-note">Локальний режим: оголошення зберігаються лише в цьому браузері та не синхронізуються з іншими користувачами або пристроями.</p>\n\n      <section className="board-overview">
+      <p className="board-local-note">Локальний режим: оголошення зберігаються лише в цьому браузері та не синхронізуються з іншими користувачами або пристроями.</p>
+
+      <section className="board-overview">
         <div><span className="board-overview-icon"><SlidersHorizontal size={18} /></span><div><strong>{announcements.length}</strong><small>публікацій у цій дошці</small></div></div>
         <div><span className="board-overview-icon board-overview-mint"><Plus size={18} /></span><div><strong>{myPosts}</strong><small>мої оголошення</small></div></div>
         <div className="board-overview-note">Фільтруй записи за категорією або ключовими словами.</div>
