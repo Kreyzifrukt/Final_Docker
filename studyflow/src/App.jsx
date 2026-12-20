@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays, Check,
+  AlarmClock, ArrowDownUp, ArrowRight, BookOpen, CalendarDays,
   CheckCircle2, Clock3, Download, FileUp, Flame, LayoutDashboard,
   ListChecks, Plus, Search, Settings, Target, Trash2, TrendingUp,
   XCircle, Zap, Megaphone,
