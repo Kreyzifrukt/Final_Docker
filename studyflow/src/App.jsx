@@ -355,18 +355,25 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
 
   return (
     <div className="page-container">
-      <section className="welcome-banner">
-        <div className="welcome-content">
-          <div className="welcome-kicker"><Zap size={14} /> ТВОЄ НАВЧАННЯ ПІД КОНТРОЛЕМ</div>
-          <h1>Плануй день.<br /><span>Рухайся до мети.</span></h1>
-          <p>{dateLabel}. Переглянь завдання, заняття та свій навчальний прогрес в одному місці.</p>
-          <button className="button button-light" onClick={onAdd}><Plus size={16} /> Створити завдання</button>
+      <section className="dashboard-hero">
+        <div className="dashboard-hero-copy">
+          <div className="dashboard-hero-kicker"><span className="hero-kicker-dot" /> STUDYFLOW / STUDENT WORKSPACE</div>
+          <h1>Твій навчальний день<br /><span>під контролем.</span></h1>
+          <p>{dateLabel}. Усе важливе для навчання зібрано в одному робочому просторі.</p>
+          <div className="dashboard-hero-actions">
+            <button className="button button-hero-primary" onClick={onAdd}><Plus size={16} /> Нове завдання</button>
+            <button className="button button-hero-secondary" onClick={() => onNavigate("schedule")}>Відкрити розклад <ArrowRight size={15} /></button>
+          </div>
         </div>
-        <div className="welcome-visual" aria-hidden="true">
-          <div className="visual-ring ring-one" /><div className="visual-ring ring-two" />
-          <div className="visual-stat"><span>ВИКОНАНО ЗАВДАНЬ</span><strong>{stats.percent}%</strong><div className="visual-track"><i style={{ width: `${stats.percent}%` }} /></div><small>{stats.completed} із {stats.total} завдань</small></div>
-          <div className="visual-spark">✦</div>
+        <div className="dashboard-hero-progress">
+          <div className="hero-progress-heading"><span>ЗАГАЛЬНИЙ ПРОГРЕС</span><Target size={17} /></div>
+          <div className="hero-progress-value">{stats.percent}<small>%</small></div>
+          <div className="hero-progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
+          <div className="hero-progress-meta"><span><b>{stats.completed}</b> виконано</span><span><b>{stats.remaining}</b> залишилося</span></div>
+          <div className="hero-progress-foot"><span>ДЕННА ЦІЛЬ</span><strong>{todayFocusMinutes} / {dailyGoal} хв</strong></div>
         </div>
+        <div className="hero-orbit hero-orbit-one" />
+        <div className="hero-orbit hero-orbit-two" />
       </section>
 
       <div className="section-heading"><div><span className="eyebrow">ТВОЯ СТАТИСТИКА</span><h2>Навчання в цифрах</h2></div><button className="text-button" onClick={() => onNavigate("analytics")}>Відкрити аналітику <ArrowRight size={15} /></button></div>
@@ -440,7 +447,15 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
   );
 }
 function StatCard({ icon: Icon, tone, label, value, note }) {
-  return <article className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-copy"><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>;
+  return (
+    <article className={`stat-card stat-card-${tone}`}>
+      <div className="stat-card-top">
+        <div className={`stat-icon ${tone}`}><Icon size={19} /></div>
+        <span className="stat-card-note">{note}</span>
+      </div>
+      <div className="stat-copy"><strong>{value}</strong><span>{label}</span></div>
+    </article>
+  );
 }
 
 function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, onAdd, onToggle, onEdit, onDelete }) {
