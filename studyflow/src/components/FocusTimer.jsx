@@ -45,6 +45,7 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGo
         minutes: Math.round(duration / 60),
         taskId: selectedTask?.id ?? null,
         taskTitle: selectedTask?.title ?? "Самостійне навчання",
+        taskSubject: selectedTask?.subject ?? "Самостійне навчання",
         createdAt: new Date().toISOString(),
       });
     }
