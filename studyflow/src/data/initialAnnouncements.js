@@ -1,3 +1,4 @@
+// Однаковий список категорій використовується і у формі, і у фільтрі дошки.
 export const ANNOUNCEMENT_CATEGORIES = [
   "Навчальні матеріали",
   "Пошук напарника",
@@ -6,6 +7,7 @@ export const ANNOUNCEMENT_CATEGORIES = [
   "Інше",
 ];
 
+// Початкові записи є демонстраційними прикладами, а не повідомленнями реальних користувачів.
 export const initialAnnouncements = [
   {
     id: "post-1",
