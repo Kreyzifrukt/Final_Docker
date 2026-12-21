@@ -3,10 +3,12 @@ import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import AnnouncementCard from "./AnnouncementCard.jsx";
 import { ANNOUNCEMENT_CATEGORIES } from "../data/initialAnnouncements.js";
 
+// Дошка працює з локальним списком публікацій. Пошук і фільтри впливають лише на відображення.
 export default function BoardPage({ announcements, onCreate, onEdit, onDelete }) {
   const [category, setCategory] = useState("Усі");
   const [query, setQuery] = useState("");
 
+  // useMemo перераховує список лише після зміни публікацій, категорії або пошукового запиту.
   const visibleAnnouncements = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("uk-UA");
     return announcements
