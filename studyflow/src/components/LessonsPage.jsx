@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
 import LessonCard from "./LessonCard.jsx";
 import { getCurrentWeekDay, WEEK_DAYS } from "../data/initialLessons.js";
+import { formatDuration, getLessonDuration } from "../utils/schedule.js";
 
+// Сторінка перемикає сім днів тижня та показує розклад лише вибраного дня.
 export default function LessonsPage({ lessons, onCreate, onEdit, onDelete }) {
   const [selectedDay, setSelectedDay] = useState(getCurrentWeekDay());
   const currentDay = WEEK_DAYS.find((day) => day.id === selectedDay);
@@ -14,11 +16,11 @@ export default function LessonsPage({ lessons, onCreate, onEdit, onDelete }) {
     [lessons, selectedDay]
   );
 
-  const totalMinutes = dayLessons.reduce((sum, lesson) => {
-    const [startHour, startMinute] = lesson.startTime.split(":").map(Number);
-    const [endHour, endMinute] = lesson.endTime.split(":").map(Number);
-    return sum + (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-  }, 0);
+  // Тривалість обчислюється спільною функцією, щоб не дублювати формулу в різних компонентах.
+  const totalMinutes = dayLessons.reduce(
+    (sum, lesson) => sum + getLessonDuration(lesson.startTime, lesson.endTime),
+    0
+  );
 
   return (
     <div className="page-container">
@@ -42,7 +44,7 @@ export default function LessonsPage({ lessons, onCreate, onEdit, onDelete }) {
       <section className="panel day-schedule-panel">
         <div className="day-schedule-heading">
           <div><span className="eyebrow"><CalendarDays size={12} /> ОБРАНИЙ ДЕНЬ</span><h2>{currentDay?.name}</h2></div>
-          <span className="day-workload">{dayLessons.length} занять · {Math.floor(totalMinutes / 60)} год {totalMinutes % 60} хв</span>
+          <span className="day-workload">{dayLessons.length} занять · {formatDuration(totalMinutes)}</span>
         </div>
         {dayLessons.length ? <div className="lesson-timeline">{dayLessons.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} onEdit={onEdit} onDelete={onDelete} />)}</div> : <div className="schedule-empty"><span className="empty-icon"><CalendarDays size={22} /></span><strong>На цей день занять немає</strong><p>Додай пару, щоб вона з'явилася в тижневому розкладі.</p><button className="button button-outline" onClick={onCreate}>Додати перше заняття</button></div>}
       </section>
