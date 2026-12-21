@@ -18,7 +18,9 @@ import { initialAnnouncements } from "./data/initialAnnouncements.js";
 import { findLessonConflict } from "./utils/schedule.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { formatDate, getLocalDateKey, getRelativeDateLabel, getTodayString, isOverdue } from "./utils/date.js";
+import { validateBackup } from "./utils/backup.js";
 
+// Єдине джерело пунктів меню: ID перемикають сторінки, label та icon формують навігацію.
 const NAVIGATION = [
   { id: "overview", label: "Огляд", icon: LayoutDashboard },
   { id: "tasks", label: "Мої завдання", icon: ListChecks },
@@ -30,8 +32,10 @@ const NAVIGATION = [
   { id: "settings", label: "Налаштування", icon: Settings },
 ];
 
+// Назви breadcrumb створюються з меню, щоб не дублювати назви розділів вручну.
 const PAGE_TITLES = Object.fromEntries(NAVIGATION.map((item) => [item.id, item.label]));
 
+// Повертає сім локальних календарних днів для графіка активності за останній тиждень.
 function getWeekDays() {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
@@ -45,6 +49,8 @@ function getWeekDays() {
   });
 }
 
+// Кореневий компонент зберігає спільні дані та передає їх сторінкам через props.
+// Тимчасові стани інтерфейсу (фільтри, активна сторінка, відкриті форми) залишаються локальними.
 function App() {
   const [tasks, setTasks] = useLocalStorage("studyflow-tasks", initialTasks);
   const [sessions, setSessions] = useLocalStorage("studyflow-sessions-v1", []);
@@ -64,10 +70,12 @@ function App() {
   const [notice, setNotice] = useState("");
   const fileInputRef = useRef(null);
 
+  // Підсумки обчислюються з історії сесій, а не з окремого дубльованого стану.
   const today = getTodayString();
   const todaySessions = sessions.filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === today);
   const todayFocusMinutes = todaySessions.reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
+  // Ці показники потрібні кільком сторінкам, тому рахуємо їх в одному місці.
   const stats = useMemo(() => {
     const completed = tasks.filter((task) => task.completed).length;
     const overdue = tasks.filter(isOverdue).length;
@@ -85,6 +93,7 @@ function App() {
     };
   }, [tasks, sessions]);
 
+  // Спочатку фільтруємо дані, потім сортуємо новий масив. Початковий tasks не мутується.
   const visibleTasks = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("uk-UA");
     const priorityRank = { Високий: 0, Середній: 1, Низький: 2 };
@@ -107,6 +116,7 @@ function App() {
       });
   }, [tasks, filter, query, sortBy]);
 
+  // Збереження працює як upsert: оновлює запис із таким ID або додає новий.
   function saveTask(taskData) {
     setTasks((current) => {
       const exists = current.some((item) => item.id === taskData.id);
@@ -117,6 +127,7 @@ function App() {
     setEditingTask(null);
   }
 
+  // Перемикаємо лише вибране завдання та фіксуємо дату його завершення.
   function toggleTask(taskId) {
     setTasks((current) => current.map((task) => {
       if (task.id !== taskId) return task;
@@ -129,6 +140,7 @@ function App() {
     }));
   }
 
+  // Підтвердження захищає від випадкового видалення запису.
   function deleteTask(taskId) {
     const task = tasks.find((item) => item.id === taskId);
     if (!task || !window.confirm(`Видалити завдання «${task.title}»?`)) return;
@@ -145,6 +157,7 @@ function App() {
     setLessonEditorOpen(true);
   }
 
+  // Перед збереженням перевіряємо часовий перетин з іншими парами того самого дня.
   function saveLesson(lessonData) {
     const conflict = findLessonConflict(lessons, lessonData);
     if (conflict) {
@@ -168,6 +181,7 @@ function App() {
     setAnnouncementEditorOpen(true);
   }
 
+  // Оголошення оновлюється за ID або додається на початок списку.
   function saveAnnouncement(announcementData) {
     setAnnouncements((current) => current.some((item) => item.id === announcementData.id)
       ? current.map((item) => item.id === announcementData.id ? announcementData : item)
@@ -181,10 +195,12 @@ function App() {
     setAnnouncements((current) => current.filter((item) => item.id !== announcementId));
   }
 
+  // Таймер передає сюди вже завершену сесію. Ліміт у 500 записів обмежує розмір LocalStorage.
   const completeFocusSession = useCallback((session) => {
     setSessions((current) => [session, ...current].slice(0, 500));
   }, [setSessions]);
 
+  // Резервна копія включає всі дані особистого простору та версію її структури.
   function exportBackup() {
     const backup = {
       application: "StudyFlow",
@@ -202,23 +218,21 @@ function App() {
     anchor.href = url;
     anchor.download = `studyflow-backup-${today}.json`;
     anchor.click();
-    URL.revokeObjectURL(url);
+    // Даємо браузеру час почати завантаження тимчасового файла, перш ніж звільнити його URL.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Резервну копію сформовано та завантажено.");
   }
 
+  // JSON є зовнішнім файлом, тому спочатку перевіряємо структуру, і лише після підтвердження
+  // перезаписуємо поточні дані. Перевірка винесена в utils/backup.js і покрита тестами.
   async function importBackup(event) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      const validTasks = Array.isArray(parsed.tasks) && parsed.tasks.every(
-        (task) => task && typeof task.id !== "undefined" && typeof task.title === "string" && typeof task.subject === "string"
-      );
-      const validSessions = Array.isArray(parsed.sessions ?? []);
-      const validLessons = parsed.lessons === undefined || (Array.isArray(parsed.lessons) && parsed.lessons.every((lesson) => lesson && lesson.id && typeof lesson.subject === "string" && Number.isInteger(lesson.dayOfWeek)));
-      const validAnnouncements = parsed.announcements === undefined || (Array.isArray(parsed.announcements) && parsed.announcements.every((post) => post && post.id && typeof post.title === "string" && typeof post.description === "string"));
-      if (!validTasks || !validSessions || !validLessons || !validAnnouncements) {
-        throw new Error("Файл не містить коректної структури навчальних даних.");
+      const validation = validateBackup(parsed);
+      if (!validation.valid) {
+        throw new Error(validation.message);
       }
       if (!window.confirm("Імпорт замінить завдання, розклад, оголошення та історію фокусу. Продовжити?")) return;
       setTasks(parsed.tasks);
@@ -234,6 +248,7 @@ function App() {
     }
   }
 
+  // Скидання повертає контрольовані демодані для повторної демонстрації функцій.
   function resetData() {
     if (!window.confirm("Відновити демонстраційні завдання, розклад, оголошення, очистити історію фокусу та повернути денну ціль до 120 хв?")) return;
     setTasks(initialTasks);
@@ -253,6 +268,7 @@ function App() {
         </button>
 
         <div className="sidebar-label">РОБОЧИЙ ПРОСТІР</div>
+        {/* Навігація перемикає розділи без перезавантаження браузерної сторінки. */}
         <nav className="navigation" aria-label="Головна навігація">
           {NAVIGATION.map((item) => {
             const Icon = item.icon;
@@ -291,6 +307,7 @@ function App() {
 
         {notice && <div className="notice-bar"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Закрити повідомлення"><XCircle size={16} /></button></div>}
 
+        {/* Сторінки отримують спільні дані та функції дій через props. */}
         {activePage === "overview" && <OverviewPage tasks={tasks} stats={stats} sessions={sessions} lessons={lessons} announcements={announcements} todayFocusMinutes={todayFocusMinutes} dailyGoal={dailyGoal} onNavigate={setActivePage} onAdd={() => openEditor()} onToggle={toggleTask} />}
         {activePage === "tasks" && <TasksPage tasks={visibleTasks} filter={filter} query={query} sortBy={sortBy} onFilter={setFilter} onQuery={setQuery} onSort={setSortBy} onAdd={() => openEditor()} onToggle={toggleTask} onEdit={openEditor} onDelete={deleteTask} />}
         {activePage === "schedule" && <LessonsPage lessons={lessons} onCreate={() => openLessonEditor()} onEdit={openLessonEditor} onDelete={deleteLesson} />}
@@ -310,12 +327,14 @@ function App() {
   );
 }
 
+// Огляд збирає короткий план дня з тих самих даних, які користувач змінює в інших розділах.
 function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFocusMinutes, dailyGoal, onNavigate, onAdd, onToggle }) {
   const now = new Date();
   const currentDay = getCurrentWeekDay(now);
   const currentTime = now.toTimeString().slice(0, 5);
   const dateLabel = new Intl.DateTimeFormat("uk-UA", { weekday: "long", day: "numeric", month: "long" }).format(now);
 
+  // Прострочені невиконані завдання показуємо першими, потім — найближчі за терміном.
   const activeTasks = tasks
     .filter((task) => !task.completed)
     .sort((a, b) => {
@@ -334,6 +353,7 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
     .filter((lesson) => lesson.dayOfWeek === currentDay)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
+  // Перша пара, що ще не завершилася, є поточною або наступною.
   const nextLesson = todayLessons.find((lesson) => lesson.endTime > currentTime);
   const getLessonState = (lesson) => {
     if (lesson.startTime <= currentTime && lesson.endTime > currentTime) return "Триває";
@@ -341,6 +361,7 @@ function OverviewPage({ tasks, stats, sessions, lessons, announcements, todayFoc
     return "Далі";
   };
 
+  // Збираємо завершені фокус-сесії за локальними календарними датами.
   const weekDays = getWeekDays();
   const weekKeys = new Set(weekDays.map((day) => day.key));
   const weekSessions = sessions.filter((session) => session.type === "focus" && weekKeys.has(getLocalDateKey(session.createdAt)));
@@ -458,6 +479,7 @@ function StatCard({ icon: Icon, tone, label, value, note }) {
   );
 }
 
+// Сторінка завдань відповідає за фільтри та список, а зміни делегує в App через callbacks.
 function TasksPage({ tasks, filter, query, sortBy, onFilter, onQuery, onSort, onAdd, onToggle, onEdit, onDelete }) {
   const filters = ["Усі", "Активні", "Виконані", "Прострочені"];
   return (
@@ -482,6 +504,7 @@ function FocusPage({ tasks, sessions, onComplete, dailyGoal }) {
   return <div className="page-container"><PageIntro eyebrow="КЕРОВАНА УВАГА" title="Режим фокусу" description="Працюй короткими інтервалами, відпочивай за планом і накопичуй історію навчання." /><FocusTimer tasks={tasks} sessions={sessions} onSessionComplete={onComplete} dailyGoal={dailyGoal} /></div>;
 }
 
+// Дедлайни групуються за датою; sort виконується на копії масиву, а не в стані React.
 function DeadlinesPage({ tasks, onNavigate }) {
   const sorted = [...tasks].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   const grouped = sorted.reduce((result, task) => {
@@ -503,6 +526,7 @@ function DeadlinesPage({ tasks, onNavigate }) {
   );
 }
 
+// Аналітика є похідним представленням даних: цей компонент нічого не записує у сховище.
 function AnalyticsPage({ tasks, sessions, stats }) {
   const days = getWeekDays().map((day) => {
     const minutes = sessions
@@ -521,6 +545,7 @@ function AnalyticsPage({ tasks, sessions, stats }) {
     return { subject, total: subset.length, completed, percent: Math.round(completed / subset.length * 100) };
   }).sort((a, b) => b.total - a.total);
 
+  // Map дозволяє знайти предмет за ID завдання, до якого прив’язана фокус-сесія.
   const taskSubjects = new Map(tasks.map((task) => [task.id, task.subject]));
   const focusBySubject = focusSessions.reduce((result, session) => {
     const subject = taskSubjects.get(session.taskId) || session.taskSubject || "Самостійне навчання";
@@ -561,6 +586,7 @@ function AnalyticsPage({ tasks, sessions, stats }) {
     </div>
   );
 }
+// Налаштування викликають передані дії App та не змінюють сховище напряму.
 function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) {
   return (
     <div className="page-container">
@@ -590,10 +616,12 @@ function SettingsPage({ dailyGoal, onGoalChange, onExport, onImport, onReset }) 
   );
 }
 
+// Спільний заголовок допомагає зберегти однакову структуру всіх внутрішніх сторінок.
 function PageIntro({ eyebrow, title, description, action }) {
   return <div className="page-intro"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>;
 }
 
+// Уніфікований вигляд для порожнього списку або відсутності результатів пошуку.
 function EmptyState({ title, description, action, onAction }) {
   return <div className="empty-state"><div className="empty-icon"><BookOpen size={22} /></div><strong>{title}</strong><p>{description}</p>{action && <button className="button button-outline" onClick={onAction}>{action}</button>}</div>;
 }
