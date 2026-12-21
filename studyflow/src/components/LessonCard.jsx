@@ -1,6 +1,8 @@
 import { Clock3, MapPin, Pencil, UserRound } from "lucide-react";
 import { formatDuration, getLessonDuration } from "../utils/schedule.js";
 
+// Картка показує одну пару: її час, тривалість, викладача, аудиторію та примітку.
+// Обчислення тривалості використовує спільні функції з utils/schedule.js.
 export default function LessonCard({ lesson, onEdit, onDelete }) {
   const duration = getLessonDuration(lesson.startTime, lesson.endTime);
 
