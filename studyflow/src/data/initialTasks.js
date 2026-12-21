@@ -1,3 +1,5 @@
+// Демонстраційні дані потрібні для першого запуску та кнопки відновлення початкового стану.
+// Дедлайни прив'язані до сьогоднішньої дати, тому з часом не стають застарілими.
 import { getTodayString } from "../utils/date.js";
 
 const today = getTodayString();
@@ -7,6 +9,7 @@ const addDays = (days) => {
   return getTodayString(date);
 };
 
+// Приклади містять активні, прострочене та виконане завдання для показу різних станів.
 export const initialTasks = [
   {
     id: "task-1",
