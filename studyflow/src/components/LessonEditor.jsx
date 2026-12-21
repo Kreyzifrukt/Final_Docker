@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { WEEK_DAYS } from "../data/initialLessons.js";
 
+// Початкові значення форми створюються наново, щоб не змінювати демо-об'єкт.
 const emptyLesson = () => ({
   subject: "",
   teacher: "",
@@ -16,6 +17,7 @@ export default function LessonEditor({ open, lesson, onClose, onSave }) {
   const [form, setForm] = useState(emptyLesson);
   const [error, setError] = useState("");
 
+  // При відкритті форми відновлюємо дані вибраної пари або чистий шаблон.
   useEffect(() => {
     if (!open) return;
     setForm(lesson ? {
@@ -36,6 +38,7 @@ export default function LessonEditor({ open, lesson, onClose, onSave }) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Перевіряємо дисципліну й часовий діапазон до передачі даних у App.
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -76,6 +79,7 @@ export default function LessonEditor({ open, lesson, onClose, onSave }) {
           <div><span className="eyebrow">ТИЖНЕВИЙ РОЗКЛАД</span><h2 id="lesson-editor-title">{lesson ? "Редагувати заняття" : "Додати заняття"}</h2></div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Закрити"><X size={19} /></button>
         </div>
+        {/* Значення дня перетворюється на число, бо WEEK_DAYS використовує числові ID 1–7. */}
         <form className="task-form" onSubmit={handleSubmit}>
           <label>Назва дисципліни
             <input autoFocus maxLength={80} value={form.subject} onChange={(event) => update("subject", event.target.value)} placeholder="Наприклад, Вебтехнології" required />
