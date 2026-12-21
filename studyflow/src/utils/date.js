@@ -1,3 +1,5 @@
+// Дедлайни зберігаються як локальні дати YYYY-MM-DD без часу.
+// Так дата завдання не зсувається на сусідній день через часовий пояс.
 export function getTodayString(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -5,6 +7,7 @@ export function getTodayString(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+// Перетворюємо ISO-час сесії на локальний ключ дня для статистики.
 export function getLocalDateKey(timestamp) {
   const date = new Date(timestamp);
   return Number.isNaN(date.getTime()) ? "" : getTodayString(date);
@@ -17,6 +20,7 @@ export function formatDate(dateString, options = { day: "numeric", month: "long"
   return new Intl.DateTimeFormat("uk-UA", options).format(date);
 }
 
+// Порівнюємо календарні дні, а не години: дедлайн має бути стабільним упродовж дня.
 export function getRelativeDateLabel(dateString) {
   if (!dateString) return "Без терміну";
   const target = new Date(`${dateString}T00:00:00`);
@@ -33,6 +37,7 @@ export function getRelativeDateLabel(dateString) {
   return formatDate(dateString);
 }
 
+// Виконане завдання не вважається простроченим, навіть якщо дата вже минула.
 export function isOverdue(task) {
   return Boolean(task.date && !task.completed && task.date < getTodayString());
 }
