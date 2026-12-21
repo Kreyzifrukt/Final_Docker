@@ -1,11 +1,14 @@
 import { CalendarDays, Check, Clock3, Pencil, Trash2 } from "lucide-react";
 import { getRelativeDateLabel, isOverdue } from "../utils/date.js";
 
+// Картка показує одне завдання, але не змінює спільний список самостійно.
+// Для цього вона викликає callback-функції, отримані від батьківського компонента.
 export default function TaskCard({ task, onToggle, onEdit, onDelete }) {
   const overdue = isOverdue(task);
 
   return (
     <article className={`task-item ${task.completed ? "task-completed" : ""}`}>
+      {/* Доступна назва пояснює скринридеру, що саме зробить кнопка стану. */}
       <button className={`task-check ${task.completed ? "checked" : ""}`} onClick={() => onToggle(task.id)} aria-label={task.completed ? "Повернути в активні" : "Позначити виконаним"}>
         {task.completed && <Check size={14} strokeWidth={3} />}
       </button>
