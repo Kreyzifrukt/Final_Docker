@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 // Зберігає стан у LocalStorage та безпечно обробляє пошкоджені дані.
+// Lazy initializer читає LocalStorage під час першого рендерингу, а не на кожному оновленні.
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
@@ -12,6 +13,7 @@ export function useLocalStorage(key, initialValue) {
     }
   });
 
+  // Синхронізуємо нове значення зі сховищем після зміни React state.
   useEffect(() => {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));

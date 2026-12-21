@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { getTodayString } from "../utils/date.js";
 
+// Фабрика повертає новий об'єкт початкових значень для кожного відкриття форми.
 const emptyTask = () => ({
   title: "",
   subject: "",
@@ -15,6 +16,7 @@ export default function TaskEditor({ open, task, onClose, onSave }) {
   const [form, setForm] = useState(emptyTask);
   const [error, setError] = useState("");
 
+  // Під час відкриття підставляємо поточні дані або чисті значення для нового завдання.
   useEffect(() => {
     if (!open) return;
     setForm(task ? {
@@ -30,10 +32,12 @@ export default function TaskEditor({ open, task, onClose, onSave }) {
 
   if (!open) return null;
 
+  // Поля форми контрольовані React: кожна зміна одразу оновлює локальний state.
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Перед збереженням перевіряємо обов'язкові поля та нормалізуємо текстові значення.
   function handleSubmit(event) {
     event.preventDefault();
     if (!form.title.trim() || !form.subject.trim()) {
@@ -48,7 +52,7 @@ export default function TaskEditor({ open, task, onClose, onSave }) {
       title: form.title.trim(),
       subject: form.subject.trim(),
       description: form.description.trim(),
-      estimateMinutes: Number(form.estimateMinutes) || 30,
+      estimateMinutes: Math.min(600, Math.max(5, Number(form.estimateMinutes) || 30)),
       completed: task?.completed ?? false,
       createdAt: task?.createdAt ?? new Date().toISOString(),
     });
@@ -66,6 +70,7 @@ export default function TaskEditor({ open, task, onClose, onSave }) {
           <button className="icon-button" type="button" onClick={onClose} aria-label="Закрити"><X size={19} /></button>
         </div>
 
+        {/* Значення input і textarea беруться зі стану form через value та onChange. */}
         <form className="task-form" onSubmit={handleSubmit}>
           <label>Назва завдання
             <input autoFocus maxLength={90} value={form.title} onChange={(event) => update("title", event.target.value)} placeholder="Наприклад, повторити React Hooks" required />

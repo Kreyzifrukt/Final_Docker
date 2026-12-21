@@ -1,3 +1,5 @@
+// Початковий розклад є повторюваним тижневим шаблоном, а не календарем семестру.
+// Нумерація дня: 1 — понеділок, 7 — неділя.
 import { getTodayString } from "../utils/date.js";
 
 export const WEEK_DAYS = [
@@ -10,6 +12,7 @@ export const WEEK_DAYS = [
   { id: 7, name: "Неділя", shortName: "Нд" },
 ];
 
+// JavaScript повертає 0 для неділі; перетворюємо значення у власний діапазон 1–7.
 export function getCurrentWeekDay(date = new Date()) {
   return ((date.getDay() + 6) % 7) + 1;
 }

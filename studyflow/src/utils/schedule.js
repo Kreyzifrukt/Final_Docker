@@ -8,6 +8,8 @@ export function getLessonDuration(startTime, endTime) {
   return Math.max(0, toMinutes(endTime) - toMinutes(startTime));
 }
 
+// Перетин шукаємо лише в межах того самого дня. Межі інтервалів відкриті,
+// тому пари 09:00–10:00 та 10:00–11:00 можуть іти одна за одною.
 export function findLessonConflict(lessons, candidate) {
   return lessons.find((lesson) => {
     if (lesson.id === candidate.id || lesson.dayOfWeek !== candidate.dayOfWeek) {
@@ -18,6 +20,7 @@ export function findLessonConflict(lessons, candidate) {
   }) ?? null;
 }
 
+// Перетворює хвилини на читабельний формат для карток і підсумків розкладу.
 export function formatDuration(minutes) {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;

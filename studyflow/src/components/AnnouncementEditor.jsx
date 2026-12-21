@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { ANNOUNCEMENT_CATEGORIES } from "../data/initialAnnouncements.js";
 
+// Фабрика початкових значень не дозволяє формам ділити один об'єкт state.
 const emptyAnnouncement = () => ({
   title: "",
   description: "",
@@ -14,6 +15,7 @@ export default function AnnouncementEditor({ open, announcement, onClose, onSave
   const [form, setForm] = useState(emptyAnnouncement);
   const [error, setError] = useState("");
 
+  // При відкритті заповнюємо форму для редагування або очищуємо її для нової публікації.
   useEffect(() => {
     if (!open) return;
     setForm(announcement ? {
@@ -32,6 +34,7 @@ export default function AnnouncementEditor({ open, announcement, onClose, onSave
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  // Заголовок та опис обов'язкові. Перед збереженням прибираємо зайві пробіли.
   function handleSubmit(event) {
     event.preventDefault();
     if (!form.title.trim() || !form.description.trim()) {
@@ -61,6 +64,7 @@ export default function AnnouncementEditor({ open, announcement, onClose, onSave
           <div><span className="eyebrow">НАВЧАЛЬНА СПІЛЬНОТА</span><h2 id="announcement-editor-title">{announcement ? "Редагувати публікацію" : "Нове оголошення"}</h2></div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Закрити"><X size={19} /></button>
         </div>
+        {/* Категорії беруться зі спільного масиву, який також використовує фільтр дошки. */}
         <form className="task-form" onSubmit={handleSubmit}>
           <label>Заголовок
             <input autoFocus maxLength={90} value={form.title} onChange={(event) => update("title", event.target.value)} placeholder="Наприклад, Шукаю напарника для навчання" required />

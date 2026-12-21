@@ -1,3 +1,4 @@
+// Однаковий список категорій використовується і у формі, і у фільтрі дошки.
 export const ANNOUNCEMENT_CATEGORIES = [
   "Навчальні матеріали",
   "Пошук напарника",
@@ -6,6 +7,7 @@ export const ANNOUNCEMENT_CATEGORIES = [
   "Інше",
 ];
 
+// Початкові записи є демонстраційними прикладами, а не повідомленнями реальних користувачів.
 export const initialAnnouncements = [
   {
     id: "post-1",
@@ -15,7 +17,8 @@ export const initialAnnouncements = [
     subject: "React",
     authorName: "Студент",
     isOwner: true,
-    contact: "Напишіть у навчальний чат",
+    isDemo: true,
+    contact: "Приклад власного оголошення",
     createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
   },
   {
@@ -25,6 +28,7 @@ export const initialAnnouncements = [
     category: "Навчальні матеріали",
     subject: "Бази даних",
     authorName: "Марія",
+    isDemo: true,
     contact: "Файл можна попросити в особистих повідомленнях",
     createdAt: new Date(Date.now() - 8 * 3600000).toISOString(),
   },
@@ -35,6 +39,7 @@ export const initialAnnouncements = [
     category: "Питання",
     subject: "Алгоритми",
     authorName: "Денис",
+    isDemo: true,
     contact: "Можна відповісти в коментарях до оголошення",
     createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
   },
@@ -45,6 +50,7 @@ export const initialAnnouncements = [
     category: "Події",
     subject: "Вища математика",
     authorName: "Анастасія",
+    isDemo: true,
     contact: "Субота, навчальна бібліотека",
     createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
   },

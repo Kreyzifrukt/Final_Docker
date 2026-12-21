@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { AlarmClock, BookOpen, CheckCircle2, Pause, Play, RotateCcw } from "lucide-react";
 import { getLocalDateKey } from "../utils/date.js";
 
+// Усі режими таймера описані разом, щоб перемикання не вимагало окремих умов.
 const MODES = {
   focus: { label: "Фокус", seconds: 25 * 60, hint: "Одна справа. Жодних зайвих вкладок." },
   short: { label: "Коротка перерва", seconds: 5 * 60, hint: "Встань, розімнися та дай очам відпочити." },
   long: { label: "Довга перерва", seconds: 15 * 60, hint: "Зроби повноцінну перерву перед наступним циклом." },
 };
 
+// Перетворює кількість секунд на цифровий формат MM:SS.
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
@@ -27,6 +29,8 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGo
     .filter((session) => session.type === "focus" && getLocalDateKey(session.createdAt) === getLocalDateKey(new Date()))
     .reduce((sum, session) => sum + (Number(session.minutes) || 0), 0);
 
+  // Інтервал працює лише під час активного відліку. Cleanup прибирає його на паузі
+  // або під час демонтування компонента, щоб не залишати фонові таймери.
   useEffect(() => {
     if (!running) return undefined;
     const interval = window.setInterval(() => {
@@ -35,6 +39,7 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGo
     return () => window.clearInterval(interval);
   }, [running]);
 
+  // Сесію записуємо тільки після завершення фокус-режиму. Перерви не входять до аналітики.
   useEffect(() => {
     if (!running || secondsLeft !== 0) return;
     setRunning(false);
@@ -45,12 +50,14 @@ export default function FocusTimer({ tasks, sessions, onSessionComplete, dailyGo
         minutes: Math.round(duration / 60),
         taskId: selectedTask?.id ?? null,
         taskTitle: selectedTask?.title ?? "Самостійне навчання",
+        taskSubject: selectedTask?.subject ?? "Самостійне навчання",
         createdAt: new Date().toISOString(),
       });
     }
     setSecondsLeft(duration);
   }, [running, secondsLeft, mode, duration, onSessionComplete, selectedTask]);
 
+  // Зміна режиму зупиняє попередній відлік і встановлює повну тривалість нового режиму.
   function changeMode(nextMode) {
     setRunning(false);
     setMode(nextMode);

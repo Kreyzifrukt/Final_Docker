@@ -3,10 +3,12 @@ import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import AnnouncementCard from "./AnnouncementCard.jsx";
 import { ANNOUNCEMENT_CATEGORIES } from "../data/initialAnnouncements.js";
 
+// Дошка працює з локальним списком публікацій. Пошук і фільтри впливають лише на відображення.
 export default function BoardPage({ announcements, onCreate, onEdit, onDelete }) {
   const [category, setCategory] = useState("Усі");
   const [query, setQuery] = useState("");
 
+  // useMemo перераховує список лише після зміни публікацій, категорії або пошукового запиту.
   const visibleAnnouncements = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("uk-UA");
     return announcements
@@ -20,14 +22,16 @@ export default function BoardPage({ announcements, onCreate, onEdit, onDelete })
   return (
     <div className="page-container">
       <div className="page-intro">
-        <div><span className="eyebrow">ОБМІН ДОСВІДОМ ТА МАТЕРІАЛАМИ</span><h1>Дошка оголошень</h1><p>Ділися матеріалами, шукай партнерів для навчання та став запитання спільноті.</p></div>
+        <div><span className="eyebrow">ОБМІН ДОСВІДОМ ТА МАТЕРІАЛАМИ</span><h1>Дошка оголошень</h1><p>Зберігай навчальні матеріали, ідеї та запитання в особистій дошці оголошень.</p></div>
         <button className="button button-primary" onClick={onCreate}><Plus size={16} /> Створити оголошення</button>
       </div>
 
+      <p className="board-local-note">Локальний режим: оголошення зберігаються лише в цьому браузері та не синхронізуються з іншими користувачами або пристроями.</p>
+
       <section className="board-overview">
-        <div><span className="board-overview-icon"><SlidersHorizontal size={18} /></span><div><strong>{announcements.length}</strong><small>публікацій у спільноті</small></div></div>
+        <div><span className="board-overview-icon"><SlidersHorizontal size={18} /></span><div><strong>{announcements.length}</strong><small>публікацій у цій дошці</small></div></div>
         <div><span className="board-overview-icon board-overview-mint"><Plus size={18} /></span><div><strong>{myPosts}</strong><small>мої оголошення</small></div></div>
-        <div className="board-overview-note">Знайди потрібне за категорією або ключовими словами.</div>
+        <div className="board-overview-note">Фільтруй записи за категорією або ключовими словами.</div>
       </section>
 
       <div className="board-toolbar">
